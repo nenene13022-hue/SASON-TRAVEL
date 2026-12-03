@@ -312,7 +312,7 @@ button.op{width:100%;font-family:'Heebo',sans-serif}
 .legal a:hover{color:#fff}
 .legal .contact-box{margin-top:8px;padding:16px 18px;border:1px solid rgba(0,180,216,.28);background:rgba(0,180,216,.06);border-radius:4px}
 .legal .contact-box p{margin:0 0 6px}
-.legal .placeholder{color:#ffe08a;font-weight:700;margin-top:0}
+.contact-email{unicode-bidi:isolate;display:inline-block}
 .page-footer{margin-top:20px}
 
 @media(prefers-reduced-motion:reduce){
