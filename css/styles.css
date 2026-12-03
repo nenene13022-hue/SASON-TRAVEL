@@ -127,21 +127,54 @@ ul { margin: 0; padding: 0; list-style: none; }
   backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(23, 32, 51, 0.08);
   box-shadow: none;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
 }
 
 .site-header.over-hero {
-  background: rgba(255, 255, 255, 0.45);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.05);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   box-shadow: none;
+}
+
+.site-header.over-hero .brand,
+.site-header.over-hero .brand-name,
+.site-header.over-hero .site-menu a,
+.site-header.over-hero .nav-social a,
+.site-header.over-hero .menu-social a {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(8, 18, 28, 0.55);
+}
+
+.site-header.over-hero .site-menu a:hover,
+.site-header.over-hero .nav-social a:hover { color: #fff; }
+
+.site-header.over-hero .nav-toggle span {
+  background: #fff;
+  filter: drop-shadow(0 1px 1px rgba(8, 18, 28, 0.65));
 }
 
 .site-header.menu-open {
   background: rgba(255, 255, 255, 0.96);
   border-bottom-color: transparent;
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
+
+.site-header.menu-open .brand,
+.site-header.menu-open .brand-name,
+.site-header.menu-open .site-menu a,
+.site-header.menu-open .nav-social a,
+.site-header.menu-open .menu-social a {
+  color: var(--ink);
+  text-shadow: none;
+}
+
+.site-header.menu-open .site-menu a:hover { color: var(--blue); }
+
+.site-header.menu-open .nav-toggle span {
+  background: var(--ink);
+  filter: none;
 }
 
 .brand {
@@ -269,7 +302,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 .hero-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(8, 18, 28, 0.82) 0%, rgba(8, 18, 28, 0.4) 42%, rgba(8, 18, 28, 0.28) 100%);
+  background: linear-gradient(to top, rgba(8, 18, 28, 0.82) 0%, rgba(8, 18, 28, 0.4) 40%, rgba(8, 18, 28, 0.22) 76%, rgba(8, 18, 28, 0.55) 90%, rgba(8, 18, 28, 0.55) 100%);
 }
 
 .hero-copy {
@@ -895,7 +928,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 
   .hero-shade {
     background:
-      linear-gradient(180deg, rgba(8, 18, 28, 0.34) 0%, rgba(8, 18, 28, 0.34) 8%, rgba(8, 18, 28, 0.58) 18%, rgba(8, 18, 28, 0.4) 38%, rgba(8, 18, 28, 0.22) 62%, rgba(8, 18, 28, 0.5) 100%);
+      linear-gradient(180deg, rgba(8, 18, 28, 0.55) 0%, rgba(8, 18, 28, 0.48) 9%, rgba(8, 18, 28, 0.55) 18%, rgba(8, 18, 28, 0.4) 38%, rgba(8, 18, 28, 0.22) 62%, rgba(8, 18, 28, 0.5) 100%);
   }
 
   .hero-copy { margin-bottom: 0.7rem; }
