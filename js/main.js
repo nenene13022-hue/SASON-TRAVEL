@@ -94,6 +94,26 @@ function watchReveal(root) {
   nodes.forEach(function (el) { observer.observe(el); });
 }
 
+function daysUntil(start, today) {
+  var a = start.split("-").map(Number);
+  var b = today.split("-").map(Number);
+  var from = Date.UTC(b[0], b[1] - 1, b[2]);
+  var to = Date.UTC(a[0], a[1] - 1, a[2]);
+  return Math.round((to - from) / 86400000);
+}
+
+function departureLabel(start, today) {
+  var days = daysUntil(start, today);
+  if (days < 0 || days > 45) return "";
+  if (days === 0) return "יוצאים היום";
+  if (days === 1) return "יוצאים מחר";
+  return "בעוד " + days + " ימים";
+}
+
+function priceAmount(price) {
+  return String(price == null ? "" : price).replace("₪", "").trim();
+}
+
 function renderDeals() {
   var today = todayInIsrael();
   var active = DEALS.filter(function (deal) { return isDealActive(deal, today); });
@@ -105,32 +125,50 @@ function renderDeals() {
   var grid = document.getElementById("deals-grid");
   var empty = document.getElementById("deals-empty");
   var note = document.getElementById("deals-note");
+  var strip = document.getElementById("deal-strip");
   if (!active.length) {
     grid.innerHTML = "";
     grid.hidden = true;
     empty.hidden = false;
     if (note) note.hidden = true;
+    if (strip) {
+      strip.hidden = true;
+      strip.innerHTML = "";
+    }
     return;
   }
   empty.hidden = true;
   grid.hidden = false;
   if (note) note.hidden = false;
+  if (strip) {
+    strip.hidden = false;
+    strip.innerHTML = active.map(function (deal, index) {
+      var soon = departureLabel(deal.start, today);
+      var flag = index === 0 ? '<span class="strip-flag">היציאה הקרובה</span>' : '<span class="strip-flag">' + esc(deal.tag) + "</span>";
+      return '<a class="strip-item" href="#deal-' + esc(deal.id) + '">' + flag +
+        '<span class="strip-place">' + esc(deal.title) + "</span>" +
+        '<span class="strip-when">' + esc(deal.when) + (soon ? " · " + esc(soon) : "") + "</span>" +
+        '<span class="strip-price">מ־' + esc(priceAmount(deal.price)) + " ₪</span></a>";
+    }).join("");
+  }
   grid.innerHTML = active.map(function (deal) {
     var lines = (deal.lines || []).map(function (line) {
       return "<li>" + esc(line) + "</li>";
     }).join("");
+    var soon = departureLabel(deal.start, today);
+    var soonHtml = soon ? '<p class="dcountdown">' + esc(soon) + "</p>" : "";
     var starRow = deal.stars
       ? '<p class="dstar">' + esc(deal.stars) + " כוכבים</p>"
       : "";
-    return '<article class="dc rv">' +
+    return '<article class="dc" id="deal-' + esc(deal.id) + '">' +
       '<div class="di"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="1000" loading="lazy" decoding="async">' +
-      '<div class="dtg">' + esc(deal.tag) + "</div></div>" +
+      '<div class="dtg">' + esc(deal.tag) + "</div>" + soonHtml + "</div>" +
       '<div class="db">' + starRow +
       '<h3 class="dn">' + esc(deal.title) + "</h3>" +
       '<p class="dwhen">' + esc(deal.when) + "</p>" +
       '<ul class="dlines">' + lines + "</ul>" +
-      '<div class="dpr"><div class="dp2">' + esc(deal.price) + " <small>" + esc(deal.priceNote) + "</small></div>" +
-      '<a class="btn btn-primary dwb" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></div></article>";
+      '<div class="dpr"><p class="dp2"><span class="price-from">מ־</span><bdi class="price-num" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi> <small>" + esc(deal.priceNote) + "</small></p>" +
+      '<a class="btn btn-hot" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></div></article>";
   }).join("");
   watchReveal(grid);
 }
