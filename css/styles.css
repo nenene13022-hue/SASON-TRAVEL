@@ -1204,6 +1204,12 @@ h1,
     display: flex;
     gap: 0.25rem;
     padding-top: 0.6rem;
+    border-bottom: 0;
+  }
+  .site-menu .menu-social a {
+    border-bottom: 0;
+    width: 2.75rem;
+    min-height: 2.75rem;
   }
   .menu-open .nav-toggle span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
   .menu-open .nav-toggle span:nth-child(2) { opacity: 0; }
