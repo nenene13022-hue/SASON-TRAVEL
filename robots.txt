@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nenene13022-hue.github.io/SASON-TRAVEL/sitemap.xml
