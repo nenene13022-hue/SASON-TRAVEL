@@ -82,6 +82,7 @@
   </a>
   <nav class="site-nav" aria-label="ראשי">
     <ul class="site-menu" id="site-menu">
+      <li class="menu-quote"><a href="#quick-request">בקשת הצעה</a></li>
       <li><a href="#deals">דילים</a></li>
       <li><a href="#gallery">יעדים</a></li>
       <li><a href="#how">איך זה עובד</a></li>
@@ -102,6 +103,7 @@
       <a href="https://www.tiktok.com/@sason_travel" target="_blank" rel="noopener noreferrer" aria-label="טיקטוק"><svg width="18" height="18" aria-hidden="true"><use href="#i-tt"></use></svg></a>
     </div>
     <a class="nav-ig" href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם"><svg width="16" height="16" aria-hidden="true"><use href="#i-ig"></use></svg><span>אינסטגרם</span></a>
+    <a class="btn btn-hot nav-quote" href="#quick-request">בקשת הצעה</a>
     <a class="btn nwa" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" aria-hidden="true"><use href="#i-wa"></use></svg><span>וואטסאפ</span></a>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="פתיחת תפריט" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   </div>
@@ -133,20 +135,32 @@
     <p class="lede"><span class="lede-full">טיסה ומלון, תאריך ומחיר על השולחן. שירות בכל ישראל.</span><span class="lede-short">טיסה ומלון, שירות בכל ישראל.</span></p>
   </div>
   <form class="search-bar wrap" id="quick-request" onsubmit="return sendQuick(event)">
+    <div class="q-head">
+      <h2>בקשת הצעה מהירה</h2>
+      <p>הפרטים נשלחים אלינו במייל, וגם נפתחת הודעת וואטסאפ.</p>
+    </div>
     <label class="q-dest">יעד
       <input id="q-dest" type="text" name="dest" placeholder="אתונה, פראג, בודפשט" autocomplete="off">
     </label>
-    <label>יציאה
+    <label class="q-from">יציאה
       <input id="q-from" class="he-date" type="text" name="from" lang="he" placeholder="תאריך יציאה" inputmode="none" autocomplete="off">
     </label>
-    <label>חזרה
+    <label class="q-to">חזרה
       <input id="q-to" class="he-date" type="text" name="to" lang="he" placeholder="תאריך חזרה" inputmode="none" autocomplete="off">
     </label>
-    <label>נוסעים
+    <label class="q-name">שם
+      <input id="q-name" type="text" name="name" placeholder="ישראל ישראלי" autocomplete="name">
+    </label>
+    <label class="q-phone">טלפון
+      <input id="q-phone" type="tel" name="tel" placeholder="05X-XXXXXXX" autocomplete="tel" inputmode="tel">
+    </label>
+    <label class="q-people">נוסעים
       <input id="q-people" type="number" name="people" min="1" max="30" value="2" inputmode="numeric">
     </label>
-    <button class="btn btn-hot" type="submit">מצאו לי חופשה</button>
-    <p class="q-err" id="q-err" role="status"></p>
+    <button class="btn btn-hot q-submit" id="q-submit" type="submit">שלחו לי הצעה</button>
+    <p class="q-err" id="q-err" role="alert"></p>
+    <div class="q-status" id="q-status" role="status" hidden></div>
+    <p class="q-more"><a href="#contact" id="q-full">לטופס המלא</a></p>
   </form>
 </section>
 
@@ -185,92 +199,13 @@
     </div>
     <div class="cat-ask" id="cat-ask" hidden>
       <p>אין כרגע דיל מוכן ל<span data-kind>טיסות</span>. נרכיב הצעה לפי התאריכים שלכם.</p>
-      <button class="btn btn-hot" type="button" onclick="sendCategory()">לבקשה בוואטסאפ</button>
+      <button class="btn btn-hot" type="button" onclick="sendCategory()">לבקשת הצעה</button>
     </div>
     <div class="deals-empty" id="deals-empty" hidden>
       <p>אין כרגע דיל עם תאריך פתוח. כתבו לאן ומתי.</p>
       <a class="btn btn-hot" href="#contact">לבקשת הצעה</a>
     </div>
     <noscript><p>כדי לראות דילים צריך לאפשר JavaScript, או לכתוב לנו בוואטסאפ.</p></noscript>
-  </div>
-</section>
-
-<section class="section rise" id="gallery">
-  <div class="wrap">
-    <header class="sec-head">
-      <h2>יעדים</h2>
-      <p class="lede">טיסה ומלון לפי בקשה. בחרו יעד לפרטים.</p>
-    </header>
-    <div class="dest-grid" id="dest-grid"></div>
-    <div class="more-wrap">
-      <button class="more-btn" id="toggle-dest-btn" type="button" aria-expanded="false" onclick="toggleDestinations()">
-        <span class="toggle-label">יעדים נוספים</span>
-        <span id="dest-arrow" aria-hidden="true">↓</span>
-      </button>
-    </div>
-  </div>
-</section>
-
-<section class="section rise" id="how">
-  <div class="wrap">
-    <header class="sec-head">
-      <h2>איך זה עובד</h2>
-      <p class="lede">שלושה צעדים, מההודעה עד הטיסה.</p>
-    </header>
-    <ol class="steps">
-      <li class="step"><span class="step-num">1</span><h3>כותבים יעד ותאריכים</h3><p>בסרגל למעלה, או בטופס, או ישר בוואטסאפ.</p></li>
-      <li class="step"><span class="step-num">2</span><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול.</p></li>
-      <li class="step"><span class="step-num">3</span><h3>משלמים וטסים</h3><p>אחרי האישור, באחת מדרכי התשלום, עם מענה לפני הטיול ובמהלכו.</p></li>
-    </ol>
-  </div>
-</section>
-
-<section class="section rise" id="payment">
-  <div class="wrap">
-    <header class="sec-head">
-      <h2>תשלום</h2>
-      <p class="lede">אחרי אישור הפרטים.</p>
-    </header>
-    <ul class="pay-list">
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-bank"></use></svg>
-        <h3>העברה בנקאית</h3>
-        <p>פרטי ההעברה נמסרים עם סגירת ההזמנה.</p>
-      </li>
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-cash"></use></svg>
-        <h3>מזומן</h3>
-        <p>בהתאם לחוק צמצום השימוש במזומן.</p>
-      </li>
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-card"></use></svg>
-        <h3>כרטיס אשראי</h3>
-        <p>אפשר לשלם גם בכרטיס אשראי, בתיאום.</p>
-      </li>
-    </ul>
-  </div>
-</section>
-
-<section class="section rise" id="faq">
-  <div class="wrap">
-    <header class="sec-head">
-      <h2>שאלות</h2>
-      <p class="lede">לא מצאתם תשובה? התקשרו או כתבו בוואטסאפ.</p>
-    </header>
-    <div class="faq-list">
-      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם המחיר כולל טיסה ומלון?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">החבילות כוללות טיסה ומלון, אלא אם נכתב אחרת בהצעה. לפני שסוגרים תקבלו פירוט של מה כלול.</div></div>
-      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם ניתן לבטל?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">מדיניות הביטול תלויה בחבילה. חלק מהדילים מציעים ביטול חינם על המלון. הטיסות בדרך כלל אינן ניתנות לביטול.</div></div>
-      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>כמה זמן לוקח לקבל הצעת מחיר?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">בדרך כלל תוך שעות ספורות. כתבו בוואטסאפ ונחזור אליכם.</div></div>
-      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם אתם מתאימים לטיולים עם ילדים?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">כן. מרכיבים חבילות משפחה עם ילדים, כולל גילאים ומלון שמתאים.</div></div>
-      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>איך מתבצע התשלום?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">אפשר לשלם בהעברה בנקאית, בכרטיס אשראי, או במזומן בהתאם לחוק צמצום השימוש במזומן. התשלום מתבצע אחרי אישור הפרטים.</div></div>
-    </div>
-    <div class="faq-cta">
-      <p>יש שאלה שלא מצאתם?</p>
-      <div class="faq-links">
-        <a href="tel:+972545412040">054-541-2040</a>
-        <a href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer">וואטסאפ</a>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -284,7 +219,7 @@
         <li><a href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer">וואטסאפ</a></li>
         <li><a href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer">עקבו אחרי הדילים והיעדים באינסטגרם</a></li>
       </ul>
-      <p class="contact-meta">מלאו את הטופס. בסוף נפתחת הודעת וואטסאפ עם כל מה שמילאתם.</p>
+      <p class="contact-meta">מלאו את הטופס. הבקשה נשלחת אלינו במייל, ואז נפתחת הודעת וואטסאפ עם כל מה שמילאתם.</p>
     </div>
     <div class="form-panel" id="modal">
       <div class="mb">
@@ -398,6 +333,8 @@
             <input class="fin" type="text" id="fn" name="name" autocomplete="name" placeholder="ישראל ישראלי">
             <label class="fl3" for="fp">טלפון / וואטסאפ *</label>
             <input class="fin" type="tel" id="fp" name="tel" autocomplete="tel" inputmode="tel" placeholder="05X-XXXXXXX">
+            <label class="fl3" for="fe">אימייל <small>(לא חובה, לתשובה)</small></label>
+            <input class="fin" type="email" id="fe" name="email" autocomplete="email" inputmode="email" placeholder="name@email.com" dir="ltr">
             <label class="fl3" for="fno">הערות</label>
             <input class="fin" type="text" id="fno" name="note" placeholder="אלרגיות, דרישות מיוחדות">
           </div>
@@ -409,17 +346,98 @@
           <button class="bbk" id="bb" type="button" onclick="prevStep()" style="display:none">חזרה</button>
         </div>
         <div class="suc" id="suc">
-          <h3>ההודעה מוכנה בוואטסאפ</h3>
-          <p>אם החלון לא נפתח, לחצו על הכפתור. נחזור אליכם אחרי שנקבל את ההודעה. אפשר גם להתקשר.</p>
+          <h3 id="suc-title">הבקשה נשלחה</h3>
+          <p id="suc-text">קיבלנו את הפרטים במייל ונחזור אליכם. אם וואטסאפ לא נפתח, לחצו על הכפתור.</p>
           <div class="suc-actions">
-            <a class="btn swa2" id="cwa" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" aria-hidden="true"><use href="#i-wa"></use></svg> שליחה בוואטסאפ</a>
+            <a class="btn swa2" id="cwa" href="https://wa.me/972545412040"><svg width="16" height="16" aria-hidden="true"><use href="#i-wa"></use></svg> שליחה בוואטסאפ</a>
             <a class="stel" href="tel:+972545412040">054-541-2040</a>
+            <button class="bbk" type="button" onclick="resetForm()">בקשה נוספת</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
+<section class="section rise" id="gallery">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>יעדים</h2>
+      <p class="lede">טיסה ומלון לפי בקשה. בחרו יעד לפרטים.</p>
+    </header>
+    <div class="dest-grid" id="dest-grid"></div>
+    <div class="more-wrap">
+      <button class="more-btn" id="toggle-dest-btn" type="button" aria-expanded="false" onclick="toggleDestinations()">
+        <span class="toggle-label">יעדים נוספים</span>
+        <span id="dest-arrow" aria-hidden="true">↓</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="section rise" id="how">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>איך זה עובד</h2>
+      <p class="lede">שלושה צעדים, מההודעה עד הטיסה.</p>
+    </header>
+    <ol class="steps">
+      <li class="step"><span class="step-num">1</span><h3>כותבים יעד ותאריכים</h3><p>בסרגל למעלה, או בטופס, או ישר בוואטסאפ.</p></li>
+      <li class="step"><span class="step-num">2</span><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול.</p></li>
+      <li class="step"><span class="step-num">3</span><h3>משלמים וטסים</h3><p>אחרי האישור, באחת מדרכי התשלום, עם מענה לפני הטיול ובמהלכו.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section rise" id="payment">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>תשלום</h2>
+      <p class="lede">אחרי אישור הפרטים.</p>
+    </header>
+    <ul class="pay-list">
+      <li>
+        <svg width="28" height="28" aria-hidden="true"><use href="#i-bank"></use></svg>
+        <h3>העברה בנקאית</h3>
+        <p>פרטי ההעברה נמסרים עם סגירת ההזמנה.</p>
+      </li>
+      <li>
+        <svg width="28" height="28" aria-hidden="true"><use href="#i-cash"></use></svg>
+        <h3>מזומן</h3>
+        <p>בהתאם לחוק צמצום השימוש במזומן.</p>
+      </li>
+      <li>
+        <svg width="28" height="28" aria-hidden="true"><use href="#i-card"></use></svg>
+        <h3>כרטיס אשראי</h3>
+        <p>אפשר לשלם גם בכרטיס אשראי, בתיאום.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section rise" id="faq">
+  <div class="wrap">
+    <header class="sec-head">
+      <h2>שאלות</h2>
+      <p class="lede">לא מצאתם תשובה? התקשרו או כתבו בוואטסאפ.</p>
+    </header>
+    <div class="faq-list">
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם המחיר כולל טיסה ומלון?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">החבילות כוללות טיסה ומלון, אלא אם נכתב אחרת בהצעה. לפני שסוגרים תקבלו פירוט של מה כלול.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם ניתן לבטל?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">מדיניות הביטול תלויה בחבילה. חלק מהדילים מציעים ביטול חינם על המלון. הטיסות בדרך כלל אינן ניתנות לביטול.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>כמה זמן לוקח לקבל הצעת מחיר?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">בדרך כלל תוך שעות ספורות. כתבו בוואטסאפ ונחזור אליכם.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם אתם מתאימים לטיולים עם ילדים?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">כן. מרכיבים חבילות משפחה עם ילדים, כולל גילאים ומלון שמתאים.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>איך מתבצע התשלום?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">אפשר לשלם בהעברה בנקאית, בכרטיס אשראי, או במזומן בהתאם לחוק צמצום השימוש במזומן. התשלום מתבצע אחרי אישור הפרטים.</div></div>
+    </div>
+    <div class="faq-cta">
+      <p>יש שאלה שלא מצאתם?</p>
+      <div class="faq-links">
+        <a href="tel:+972545412040">054-541-2040</a>
+        <a href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer">וואטסאפ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
 </main>
 
 <footer class="site-footer">
@@ -463,7 +481,7 @@
   </div>
 </footer>
 
-<a class="wfab" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer" aria-label="שליחת הודעה בוואטסאפ"><svg width="27" height="27" aria-hidden="true"><use href="#i-wa"></use></svg></a>
+<a class="wfab" href="#quick-request" aria-label="בקשת הצעה"><svg width="27" height="27" aria-hidden="true"><use href="#i-wa"></use></svg><span>בקשת הצעה</span></a>
 <div class="dov" id="dov" role="dialog" aria-modal="true" aria-label="פרטי יעד"><div class="dp3" id="dpc"></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <script src="js/deals.js"></script>
