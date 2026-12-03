@@ -170,6 +170,7 @@ function renderDeals() {
       '<ul class="chips">' + lines.replace(/<li>/g, '<li class="chip">') + "</ul>" +
       '<p class="deal-price"><span class="deal-from">החל מ־</span><bdi class="deal-amount" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi></p>" +
       '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
+      (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · " + esc(deal.credit.license) + "</a>" : "") +
       '<a class="btn btn-hot btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></article>";
   }).join("");
   watchReveal(grid);
@@ -610,12 +611,42 @@ window.addEventListener("resize", function () {
   if (window.innerWidth > 959) setMenu(false);
 });
 
+function hebrewDate(iso) {
+  if (!iso || iso.length < 10) return "";
+  return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
+}
+
+function showHebrewDate(input) {
+  var iso = input.dataset.iso || "";
+  input.type = "text";
+  input.value = hebrewDate(iso);
+}
+
+function armHebrewDate(input, minFor) {
+  input.addEventListener("focus", function () {
+    var iso = input.dataset.iso || "";
+    input.type = "date";
+    input.lang = "he";
+    input.min = minFor();
+    input.value = iso;
+  });
+  input.addEventListener("change", function () {
+    if (input.type === "date") input.dataset.iso = input.value || "";
+  });
+  input.addEventListener("blur", function () {
+    if (input.type === "date") input.dataset.iso = input.value || "";
+    showHebrewDate(input);
+  });
+}
+
 function sendQuick(event) {
   event.preventDefault();
   var destEl = document.getElementById("q-dest");
+  var fromEl = document.getElementById("q-from");
+  var toEl = document.getElementById("q-to");
   var dest = destEl.value.trim();
-  var from = document.getElementById("q-from").value;
-  var to = document.getElementById("q-to").value;
+  var from = fromEl.dataset.iso || "";
+  var to = toEl.dataset.iso || "";
   var people = document.getElementById("q-people").value;
   var err = document.getElementById("q-err");
   if (!dest) {
@@ -674,12 +705,13 @@ resetForm();
 var qFrom = document.getElementById("q-from");
 var qTo = document.getElementById("q-to");
 if (qFrom && qTo) {
-  var today = todayInIsrael();
-  qFrom.min = today;
-  qTo.min = today;
-  qFrom.addEventListener("input", function () {
-    qTo.min = qFrom.value || todayInIsrael();
-    if (qTo.value && qFrom.value && qTo.value < qFrom.value) qTo.value = "";
+  armHebrewDate(qFrom, function () { return todayInIsrael(); });
+  armHebrewDate(qTo, function () { return qFrom.dataset.iso || todayInIsrael(); });
+  qFrom.addEventListener("change", function () {
+    if (qTo.dataset.iso && qFrom.dataset.iso && qTo.dataset.iso < qFrom.dataset.iso) {
+      qTo.dataset.iso = "";
+      showHebrewDate(qTo);
+    }
   });
 }
 var topnav = document.getElementById("topnav");

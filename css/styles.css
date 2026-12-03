@@ -430,7 +430,16 @@ ul { margin: 0; padding: 0; list-style: none; }
   letter-spacing: -0.03em;
 }
 
-.deal-per { color: var(--muted); font-size: 0.82rem; margin-bottom: 0.7rem; }
+.deal-per { color: var(--muted); font-size: 0.82rem; margin-bottom: 0.35rem; }
+
+.deal-credit {
+  display: block;
+  margin-bottom: 0.55rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-decoration: none;
+}
 
 .deals-foot { color: var(--muted); font-size: 0.88rem; display: grid; gap: 0.25rem; }
 
