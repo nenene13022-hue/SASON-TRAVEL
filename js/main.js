@@ -1,5 +1,21 @@
 var WA_NUMBER = "972545412040";
-var HE_MONTHS = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"];
+var SITE_ORIGIN = "https://nenene13022-hue.github.io/SASON-TRAVEL/";
+var WEBP_READY = {
+  "images/destinations/amsterdam.jpg": true,
+  "images/destinations/athens.jpg": true,
+  "images/destinations/barcelona.jpg": true,
+  "images/destinations/bucharest.jpg": true,
+  "images/destinations/budapest.jpg": true,
+  "images/destinations/dubai.jpg": true,
+  "images/destinations/larnaca.jpg": true,
+  "images/destinations/prague-charles.jpg": true,
+  "images/destinations/rhodes.jpg": true,
+  "images/destinations/rome.jpg": true,
+  "images/destinations/sofia.jpg": true,
+  "images/destinations/tbilisi.jpg": true,
+  "images/destinations/thailand.jpg": true,
+  "images/destinations/usa.jpg": true
+};
 var cur = 0;
 var TOT = 7;
 var fd = emptyLead();
@@ -59,22 +75,80 @@ function todayInIsrael(now) {
   }).format(now || new Date());
 }
 
-function formatRange(start, end) {
-  var a = start.split("-");
-  var b = end.split("-");
-  var da = String(Number(a[2]));
-  var db = String(Number(b[2]));
-  var ma = HE_MONTHS[Number(a[1]) - 1];
-  var mb = HE_MONTHS[Number(b[1]) - 1];
-  if (a[0] === b[0] && a[1] === b[1]) return da + "–" + db + " ב" + ma;
-  return da + " ב" + ma + " – " + db + " ב" + mb;
+function formatDmy(iso) {
+  var match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!match) return "";
+  return match[3] + "/" + match[2] + "/" + match[1];
 }
 
-function formatDealWhen(deal, today) {
-  var text = formatRange(deal.start, deal.end);
-  if (deal.start.slice(0, 4) !== today.slice(0, 4)) text += " " + deal.start.slice(0, 4);
-  if (deal.details) text += " · " + deal.details;
-  return text;
+function formatDmyOrBlank(iso) {
+  return formatDmy(iso) || "לא צוין";
+}
+
+function isIsraeliPhone(value) {
+  var digits = String(value || "").trim().replace(/[\s\-()]/g, "");
+  if (digits.charAt(0) === "+") digits = digits.slice(1);
+  if (digits.indexOf("00972") === 0) digits = "0" + digits.slice(5);
+  else if (digits.indexOf("972") === 0) digits = "0" + digits.slice(3);
+  if (!/^\d+$/.test(digits)) return false;
+  if (/^05\d{8}$/.test(digits)) return true;
+  if (/^0[23489]\d{7}$/.test(digits)) return true;
+  if (/^07[2-9]\d{7}$/.test(digits)) return true;
+  return false;
+}
+
+function photoHtml(src, alt, width, height, loading) {
+  var loadAttr = loading ? ' loading="' + loading + '"' : "";
+  var priority = loading === "eager" ? ' fetchpriority="high"' : "";
+  var img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + loadAttr + priority + ' decoding="async">';
+  if (!WEBP_READY[src]) return img;
+  var webp = src.replace(/\.jpe?g$/i, ".webp");
+  return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + "</picture>";
+}
+
+function dealAmount(price) {
+  var digits = String(price || "").replace(/[^\d]/g, "");
+  return digits ? String(Number(digits)) : "";
+}
+
+function syncDealJsonLd(active) {
+  var existing = document.getElementById("deals-jsonld");
+  if (!active.length) {
+    if (existing) existing.remove();
+    return;
+  }
+  var graph = [];
+  active.forEach(function (deal) {
+    var price = dealAmount(deal.price);
+    if (!price || !deal.start) return;
+    graph.push({
+      "@type": "TouristTrip",
+      "name": deal.title,
+      "description": (deal.lines || []).concat([deal.when || ""]).filter(Boolean).join(" · "),
+      "image": SITE_ORIGIN + deal.image,
+      "provider": {
+        "@type": "TravelAgency",
+        "name": "SASON TRAVEL",
+        "url": SITE_ORIGIN,
+        "telephone": "+972-54-541-2040"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": price,
+        "priceCurrency": "ILS",
+        "availability": "https://schema.org/InStock",
+        "validThrough": deal.start,
+        "url": SITE_ORIGIN + "#deals"
+      }
+    });
+  });
+  if (!existing) {
+    existing = document.createElement("script");
+    existing.id = "deals-jsonld";
+    existing.type = "application/ld+json";
+    document.head.appendChild(existing);
+  }
+  existing.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
 function stars(count) {
@@ -125,32 +199,18 @@ function renderDeals() {
   var grid = document.getElementById("deals-grid");
   var empty = document.getElementById("deals-empty");
   var note = document.getElementById("deals-note");
-  var strip = document.getElementById("deal-strip");
   if (!active.length) {
     grid.innerHTML = "";
     grid.hidden = true;
     empty.hidden = false;
     if (note) note.hidden = true;
-    if (strip) {
-      strip.hidden = true;
-      strip.innerHTML = "";
-    }
+    syncDealJsonLd(active);
     return;
   }
   empty.hidden = true;
   grid.hidden = false;
   if (note) note.hidden = false;
-  if (strip) {
-    strip.hidden = false;
-    strip.innerHTML = active.map(function (deal, index) {
-      var soon = departureLabel(deal.start, today);
-      var flag = index === 0 ? '<span class="strip-flag">היציאה הקרובה</span>' : '<span class="strip-flag">' + esc(deal.tag) + "</span>";
-      return '<a class="strip-item" href="#deal-' + esc(deal.id) + '">' + flag +
-        '<span class="strip-place">' + esc(deal.title) + "</span>" +
-        '<span class="strip-when">' + esc(deal.when) + (soon ? " · " + esc(soon) : "") + "</span>" +
-        '<span class="strip-price">מ־' + esc(priceAmount(deal.price)) + " ₪</span></a>";
-    }).join("");
-  }
+  syncDealJsonLd(active);
   grid.innerHTML = active.map(function (deal) {
     var lines = (deal.lines || []).map(function (line) {
       return "<li>" + esc(line) + "</li>";
@@ -161,7 +221,7 @@ function renderDeals() {
       ? '<p class="dstars">' + esc(deal.stars) + " כוכבים</p>"
       : "";
     return '<article class="deal-card" id="deal-' + esc(deal.id) + '">' +
-      '<div class="deal-photo"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="500" loading="lazy" decoding="async">' +
+      '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, "lazy") +
       '<span class="deal-badge">' + esc(deal.tag) + "</span></div>" +
       '<div class="deal-body">' +
       '<h3>' + esc(deal.title) + "</h3>" +
@@ -183,7 +243,7 @@ function renderDestinations() {
   toggle.hidden = !hasMore;
   grid.innerHTML = DESTINATIONS.map(function (item) {
     return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
-      '<img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '" width="800" height="1000" loading="lazy" decoding="async">' +
+      photoHtml(item.image, item.imageAlt, 800, 1000, "lazy") +
       '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
   watchReveal(grid);
@@ -206,7 +266,7 @@ function openDest(id) {
   }).join("");
   document.getElementById("dpc").innerHTML =
     '<button class="back-btn" type="button" onclick="closeDest()">חזרה ליעדים</button>' +
-    '<figure class="dhero"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '"></figure>' +
+    '<figure class="dhero">' + photoHtml(item.image, item.imageAlt, 800, 500) + "</figure>" +
     creditLine(item.credit) +
     '<p class="kicker">' + esc(item.countryEn) + "</p>" +
     '<h2 class="dest-title">' + esc(item.name) + "</h2>" +
@@ -218,14 +278,30 @@ function openDest(id) {
     '<p class="dpr2">' + esc(item.price) + "<span>" + esc(item.priceNote) + "</span></p></div>" +
     '<div class="dct"><h3>לבקשת הצעה</h3><p>שלחו הודעה ונחזור עם טיסה ומלון.</p>' +
     '<a class="btn btn-primary dwb2" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div>";
-  document.getElementById("dov").classList.add("open");
+  var dov = document.getElementById("dov");
+  dov.classList.add("open");
   document.body.style.overflow = "hidden";
+  if (!destState) {
+    history.pushState({ sasonDest: id }, "");
+    destState = true;
+  }
   document.querySelector("#dov .back-btn").focus();
 }
 
-function closeDest() {
-  document.getElementById("dov").classList.remove("open");
+var destState = false;
+
+function closeDest(fromPop) {
+  var dov = document.getElementById("dov");
+  dov.classList.remove("open");
   document.body.style.overflow = "";
+  if (fromPop === true) {
+    destState = false;
+    return;
+  }
+  if (destState) {
+    destState = false;
+    history.back();
+  }
 }
 
 function toggleDestinations() {
@@ -304,6 +380,8 @@ function showStep(index) {
     if (fd.isF) buildKidAges();
   }
   document.querySelector("#modal .mb").scrollTop = 0;
+  var privacy = document.getElementById("privacy-note");
+  if (privacy) privacy.hidden = index !== TOT - 1;
   cur = index;
   clearError();
 }
@@ -517,8 +595,8 @@ function leadMessage(name, phone, note) {
     "ילדים: " + kids,
     "יעד: " + blank(fd.dest),
     "מתי: " + blank(fd.when),
-    "תאריך יציאה: " + blank(fd.dateFrom),
-    "תאריך חזרה: " + blank(fd.dateTo),
+    "תאריך יציאה: " + formatDmyOrBlank(fd.dateFrom),
+    "תאריך חזרה: " + formatDmyOrBlank(fd.dateTo),
     "לילות: " + blank(fd.nights),
     "תקציב לאדם: " + blank(fd.budget),
     "כבודה: " + (fd.lug.length ? fd.lug.join(", ") : "לא צוין"),
@@ -541,6 +619,10 @@ function submitLead() {
     showError("נא למלא טלפון", phoneField);
     return;
   }
+  if (!isIsraeliPhone(phone)) {
+    showError("נא להזין מספר טלפון ישראלי תקין (נייד או קווי, לדוגמה 05X-XXXXXXX)", phoneField);
+    return;
+  }
   fd.dateFrom = document.getElementById("df").value;
   fd.dateTo = document.getElementById("dt").value;
   var note = document.getElementById("fno").value.trim();
@@ -554,7 +636,6 @@ function submitLead() {
   window.open(url, "_blank", "noopener");
   if (typeof emailjs !== "undefined" && emailjs.send) {
     emailjs.send("service_fz9q48h", "template_cz6mcqi", {
-      to_email: "nenene13022@gmail.com",
       from_name: name,
       phone: phone,
       message: text
@@ -576,6 +657,29 @@ document.getElementById("dov").addEventListener("keydown", function (event) {
     event.preventDefault();
     first.focus();
   }
+});
+
+document.getElementById("dov").addEventListener("click", function (event) {
+  if (event.target === this) closeDest();
+});
+
+document.querySelectorAll("[data-dest]").forEach(function (link) {
+  link.addEventListener("click", function (event) {
+    var id = link.getAttribute("data-dest");
+    var exists = false;
+    for (var i = 0; i < DESTINATIONS.length; i++) {
+      if (DESTINATIONS[i].id === id) exists = true;
+    }
+    if (!exists) return;
+    event.preventDefault();
+    setMenu(false);
+    openDest(id);
+  });
+});
+
+window.addEventListener("popstate", function () {
+  if (!destState) return;
+  closeDest(true);
 });
 
 document.getElementById("dest-grid").addEventListener("click", function (event) {
@@ -664,8 +768,8 @@ function sendQuick(event) {
     "היי SASON TRAVEL, אשמח להצעה מהירה.",
     "",
     "יעד: " + dest,
-    "תאריך יציאה: " + (from || "לא צוין"),
-    "תאריך חזרה: " + (to || "לא צוין"),
+    "תאריך יציאה: " + formatDmyOrBlank(from),
+    "תאריך חזרה: " + formatDmyOrBlank(to),
     "נוסעים: " + (people || "לא צוין")
   ].join("\n");
   window.open(waLink(text), "_blank", "noopener");
@@ -680,11 +784,13 @@ function setCategory(button, name) {
   });
   var packages = name === "packages";
   var grid = document.getElementById("deals-grid");
-  var note = document.getElementById("deals-note");
   var foot = document.getElementById("deals-foot");
   var ask = document.getElementById("cat-ask");
-  if (grid) grid.hidden = !packages || !grid.children.length;
-  if (foot) foot.hidden = !packages;
+  var empty = document.getElementById("deals-empty");
+  var hasDeals = !!(grid && grid.children.length);
+  if (grid) grid.hidden = !packages || !hasDeals;
+  if (foot) foot.hidden = !packages || !hasDeals;
+  if (empty) empty.hidden = !packages || hasDeals;
   if (ask) {
     ask.hidden = packages;
     var label = ask.querySelector("[data-kind]");
@@ -721,5 +827,44 @@ function stickHeader() {
 window.addEventListener("scroll", stickHeader, { passive: true });
 stickHeader();
 
-if (typeof emailjs !== "undefined") emailjs.init("dX1N7qdSYPAGsmx9i");
+function loadHeroSlides() {
+  document.querySelectorAll(".hero-slides [data-srcset], .hero-slides [data-src]").forEach(function (el) {
+    if (el.hasAttribute("data-srcset")) {
+      el.setAttribute("srcset", el.getAttribute("data-srcset"));
+      el.removeAttribute("data-srcset");
+    }
+    if (el.hasAttribute("data-src")) {
+      el.src = el.getAttribute("data-src");
+      el.removeAttribute("data-src");
+    }
+  });
+}
+
+function clearFab() {
+  var fab = document.querySelector(".wfab");
+  var submit = document.getElementById("bn");
+  var dov = document.getElementById("dov");
+  if (!fab) return;
+  var hide = !!(dov && dov.classList.contains("open"));
+  if (!hide && submit) {
+    var shown = submit.getClientRects().length > 0;
+    if (shown) {
+      var a = fab.getBoundingClientRect();
+      var b = submit.getBoundingClientRect();
+      hide = !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+    }
+  }
+  fab.classList.toggle("is-clear", hide);
+}
+
+window.addEventListener("load", loadHeroSlides);
+window.addEventListener("scroll", clearFab, { passive: true });
+window.addEventListener("resize", clearFab);
+clearFab();
+
+function initEmailJs() {
+  if (typeof emailjs !== "undefined" && emailjs.init) emailjs.init("dX1N7qdSYPAGsmx9i");
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEmailJs);
+else initEmailJs();
 }
