@@ -85,11 +85,13 @@ function stars(count) {
 }
 
 function watchReveal(root) {
+  var nodes = (root || document).querySelectorAll(".rv");
   var observer = getRevealObserver();
-  if (!observer || typeof document === "undefined") return;
-  (root || document).querySelectorAll(".rv").forEach(function (el) {
-    observer.observe(el);
-  });
+  if (!observer || typeof document === "undefined") {
+    nodes.forEach(function (el) { el.classList.add("vis"); });
+    return;
+  }
+  nodes.forEach(function (el) { observer.observe(el); });
 }
 
 function renderDeals() {
@@ -118,17 +120,17 @@ function renderDeals() {
       return "<li>" + esc(line) + "</li>";
     }).join("");
     var starRow = deal.stars
-      ? '<div class="dstar" aria-label="' + esc(deal.stars) + ' כוכבים">' + stars(deal.stars) + "</div>"
+      ? '<p class="dstar">' + esc(deal.stars) + " כוכבים</p>"
       : "";
     return '<article class="dc rv">' +
-      '<div class="di"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="500" loading="lazy" decoding="async">' +
+      '<div class="di"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="1000" loading="lazy" decoding="async">' +
       '<div class="dtg">' + esc(deal.tag) + "</div></div>" +
       '<div class="db">' + starRow +
       '<h3 class="dn">' + esc(deal.title) + "</h3>" +
       '<p class="dwhen">' + esc(deal.when) + "</p>" +
       '<ul class="dlines">' + lines + "</ul>" +
       '<div class="dpr"><div class="dp2">' + esc(deal.price) + " <small>" + esc(deal.priceNote) + "</small></div>" +
-      '<a class="dwb" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " WhatsApp</a></div></div></article>";
+      '<a class="btn btn-primary dwb" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></div></article>";
   }).join("");
   watchReveal(grid);
 }
@@ -139,10 +141,9 @@ function renderDestinations() {
   var hasMore = DESTINATIONS.some(function (item) { return item.more; });
   toggle.hidden = !hasMore;
   grid.innerHTML = DESTINATIONS.map(function (item) {
-    return '<button type="button" class="dest-card gi rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
-      '<img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '" width="800" height="500" loading="lazy" decoding="async">' +
-      '<span class="gib"><span><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></span>" +
-      '<span class="gov"><span>צפו בפרטים ←</span></span></button>';
+    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
+      '<img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '" width="800" height="1000" loading="lazy" decoding="async">' +
+      '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
   watchReveal(grid);
 }
@@ -160,25 +161,25 @@ function openDest(id) {
   }
   if (!item) return;
   var highlights = item.highlights.map(function (line) {
-    return '<div class="hli">' + esc(line) + "</div>";
+    return "<li>" + esc(line) + "</li>";
   }).join("");
   document.getElementById("dpc").innerHTML =
-    '<button class="dbk" type="button" onclick="closeDest()">← חזרה לאתר</button>' +
-    '<div class="dhero"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '">' +
-    '<div class="dhero-shade"></div>' +
-    '<div class="dhero-title"><div class="dem">' + item.emoji + "</div><div><h2>" + esc(item.name) + "</h2><p>" + esc(item.countryEn) + "</p></div></div></div>" +
+    '<button class="back-btn" type="button" onclick="closeDest()">חזרה ליעדים</button>' +
+    '<figure class="dhero"><img src="' + esc(item.image) + '" alt="' + esc(item.imageAlt) + '"></figure>' +
     creditLine(item.credit) +
+    '<p class="kicker">' + esc(item.countryEn) + "</p>" +
+    '<h2 class="dest-title">' + esc(item.name) + "</h2>" +
     '<div class="dg2"><div class="dcd"><h3>על היעד</h3><p>' + esc(item.desc) + "</p></div>" +
     '<div class="dstack"><div class="dcd"><h3>מתי כדאי</h3><p>' + esc(item.bestTime) + "</p></div>" +
     '<div class="dcd"><h3>טיסה</h3><p>' + esc(item.flight) + "</p></div></div></div>" +
-    '<div class="dhl"><h3>מה לעשות שם?</h3><div class="hlg">' + highlights + "</div></div>" +
+    '<div class="dhl"><h3>מה לעשות שם</h3><ul class="hlg">' + highlights + "</ul></div>" +
     '<div class="ddl"><div><h3>' + esc(item.packageName) + "</h3><p>" + esc(item.packageInfo) + "</p></div>" +
-    '<div class="dpr2">' + esc(item.price) + "<small>" + esc(item.priceNote) + "</small></div></div>" +
-    '<div class="dct"><h3>מעוניינים?</h3><p>שלחו ונחזור אליכם עם הצעה אישית</p>' +
-    '<a class="dwb2" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " WhatsApp עכשיו</a></div>";
+    '<p class="dpr2">' + esc(item.price) + "<span>" + esc(item.priceNote) + "</span></p></div>" +
+    '<div class="dct"><h3>לבקשת הצעה</h3><p>שלחו הודעה ונחזור עם טיסה ומלון.</p>' +
+    '<a class="btn btn-primary dwb2" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div>";
   document.getElementById("dov").classList.add("open");
   document.body.style.overflow = "hidden";
-  document.querySelector("#dov .dbk").focus();
+  document.querySelector("#dov .back-btn").focus();
 }
 
 function closeDest() {
@@ -227,7 +228,7 @@ function toggleMenu() {
 }
 
 function showError(message, field) {
-  document.getElementById("ferr").innerHTML = '<div class="eb">⚠️ ' + esc(message) + "</div>";
+  document.getElementById("ferr").innerHTML = '<div class="eb">' + esc(message) + "</div>";
   if (field) {
     field.style.borderColor = "rgba(255,0,0,0.4)";
     field.focus();
@@ -247,14 +248,14 @@ function showStep(index) {
     if (step) step.style.display = i === index ? "block" : "none";
   }
   document.getElementById("pf").style.width = ((index + 1) / TOT * 100) + "%";
-  document.getElementById("bb").style.display = index > 0 ? "flex" : "none";
+  document.getElementById("bb").style.display = index > 0 ? "inline-flex" : "none";
   var next = document.getElementById("bn");
   if (index === TOT - 1) {
-    next.textContent = "🚀 שלחו לי הצעה!";
-    next.className = "bs2";
+    next.textContent = "שליחת הבקשה";
+    next.className = "btn btn-primary bs2";
   } else {
-    next.textContent = "המשך ←";
-    next.className = "bn2";
+    next.textContent = "המשך";
+    next.className = "btn btn-primary bn2";
   }
   if (index === 1) {
     var kids = document.getElementById("ks");
@@ -351,7 +352,7 @@ function setKidAge(index, value) {
   fd.kidsAges[index] = value;
 }
 
-function openModal() {
+function resetForm() {
   cur = 0;
   fd = emptyLead();
   document.querySelectorAll(".op").forEach(function (option) {
@@ -368,22 +369,26 @@ function openModal() {
   document.getElementById("fn").value = "";
   document.getElementById("fp").value = "";
   document.getElementById("fno").value = "";
+  var destFree = document.getElementById("dest-free");
+  if (destFree) destFree.value = "";
   var adults = document.querySelector("#s1 input[type=number]");
   if (adults) adults.value = "2";
   var kids = document.querySelector("#ks input[type=number]");
   if (kids) kids.value = "1";
-  document.getElementById("modal").classList.add("open");
   document.getElementById("mbo").style.display = "";
   document.getElementById("mft").style.display = "";
   document.querySelector("#modal .mh").style.display = "";
   document.getElementById("suc").classList.remove("show");
-  document.body.style.overflow = "hidden";
   showStep(0);
-  document.querySelector("#modal .mc").focus();
+}
+
+function openModal() {
+  if (document.getElementById("suc").classList.contains("show")) resetForm();
+  var contact = document.getElementById("contact");
+  if (contact) contact.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeModal() {
-  document.getElementById("modal").classList.remove("open");
   document.body.style.overflow = "";
 }
 
@@ -517,6 +522,21 @@ function submitLead() {
 }
 
 if (typeof document !== "undefined") {
+document.getElementById("dov").addEventListener("keydown", function (event) {
+  if (event.key !== "Tab" || !this.classList.contains("open")) return;
+  var focusable = this.querySelectorAll("a[href], button, input, select, textarea");
+  if (!focusable.length) return;
+  var first = focusable[0];
+  var last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
+});
+
 document.getElementById("dest-grid").addEventListener("click", function (event) {
   var card = event.target.closest("[data-id]");
   if (card) openDest(card.getAttribute("data-id"));
@@ -524,10 +544,6 @@ document.getElementById("dest-grid").addEventListener("click", function (event) 
 
 document.getElementById("site-menu").addEventListener("click", function (event) {
   if (event.target.closest("a")) setMenu(false);
-});
-
-document.getElementById("modal").addEventListener("click", function (event) {
-  if (event.target === this) closeModal();
 });
 
 document.getElementById("df").addEventListener("input", function () {
@@ -546,18 +562,18 @@ document.getElementById("dt").addEventListener("input", function () {
 
 document.addEventListener("keydown", function (event) {
   if (event.key !== "Escape") return;
-  if (document.getElementById("modal").classList.contains("open")) closeModal();
-  else if (document.getElementById("dov").classList.contains("open")) closeDest();
+  if (document.getElementById("dov").classList.contains("open")) closeDest();
   else if (document.getElementById("topnav").classList.contains("menu-open")) setMenu(false);
 });
 
 window.addEventListener("resize", function () {
-  if (window.innerWidth > 700) setMenu(false);
+  if (window.innerWidth > 959) setMenu(false);
 });
 
 renderDeals();
 renderDestinations();
 watchReveal(document);
+resetForm();
 
 if (typeof emailjs !== "undefined") emailjs.init("dX1N7qdSYPAGsmx9i");
 }
