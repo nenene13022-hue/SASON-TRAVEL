@@ -95,23 +95,38 @@ function watchReveal(root) {
 function renderDeals() {
   var today = todayInIsrael();
   var active = DEALS.filter(function (deal) { return isDealActive(deal, today); });
+  active.sort(function (a, b) {
+    if (a.start < b.start) return -1;
+    if (a.start > b.start) return 1;
+    return 0;
+  });
   var grid = document.getElementById("deals-grid");
   var empty = document.getElementById("deals-empty");
+  var note = document.getElementById("deals-note");
   if (!active.length) {
     grid.innerHTML = "";
     grid.hidden = true;
     empty.hidden = false;
+    if (note) note.hidden = true;
     return;
   }
   empty.hidden = true;
   grid.hidden = false;
+  if (note) note.hidden = false;
   grid.innerHTML = active.map(function (deal) {
+    var lines = (deal.lines || []).map(function (line) {
+      return "<li>" + esc(line) + "</li>";
+    }).join("");
+    var starRow = deal.stars
+      ? '<div class="dstar" aria-label="' + esc(deal.stars) + ' כוכבים">' + stars(deal.stars) + "</div>"
+      : "";
     return '<article class="dc rv">' +
       '<div class="di"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="500" loading="lazy" decoding="async">' +
       '<div class="dtg">' + esc(deal.tag) + "</div></div>" +
-      '<div class="db"><div class="dstar" aria-label="' + esc(deal.stars) + ' כוכבים">' + stars(deal.stars) + "</div>" +
+      '<div class="db">' + starRow +
       '<h3 class="dn">' + esc(deal.title) + "</h3>" +
-      '<p class="dinf">' + esc(formatDealWhen(deal, today)) + "</p>" +
+      '<p class="dwhen">' + esc(deal.when) + "</p>" +
+      '<ul class="dlines">' + lines + "</ul>" +
       '<div class="dpr"><div class="dp2">' + esc(deal.price) + " <small>" + esc(deal.priceNote) + "</small></div>" +
       '<a class="dwb" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " WhatsApp</a></div></div></article>";
   }).join("");
