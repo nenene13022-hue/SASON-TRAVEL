@@ -59,6 +59,7 @@
 </script>
 </head>
 <body>
+<a class="skip" href="#content">דילוג לתוכן</a>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path fill="currentColor" d="M12 0C5.373 0 0 5.373 0 12c0 2.123.555 4.116 1.528 5.845L0 24l6.335-1.51A11.945 11.945 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.818 9.818 0 01-5.002-1.368l-.36-.213-3.76.896.952-3.653-.234-.374A9.818 9.818 0 1112 21.818z"/></symbol>
   <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></symbol>
@@ -84,17 +85,17 @@
     </li>
   </ul>
   <div class="nav-actions">
+    <a class="nig" href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם"><svg width="17" height="17" aria-hidden="true"><use href="#i-ig"></use></svg><span>Instagram</span></a>
     <a class="nwa" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" aria-hidden="true"><use href="#i-wa"></use></svg> WhatsApp</a>
     <div class="nav-social">
       <a href="https://www.facebook.com/share/193bhmrexq/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer" aria-label="פייסבוק"><svg width="17" height="17" aria-hidden="true"><use href="#i-fb"></use></svg></a>
-      <a href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer" aria-label="אינסטגרם"><svg width="17" height="17" aria-hidden="true"><use href="#i-ig"></use></svg></a>
       <a href="https://www.tiktok.com/@sason_travel" target="_blank" rel="noopener noreferrer" aria-label="טיקטוק"><svg width="17" height="17" aria-hidden="true"><use href="#i-tt"></use></svg></a>
     </div>
     <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="פתיחת תפריט" onclick="toggleMenu()"><span></span><span></span><span></span></button>
   </div>
 </nav>
 
-<main>
+<main id="content">
 <section class="hero">
   <div class="gbg"></div>
   <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
@@ -206,6 +207,7 @@
       <button class="bp" type="button" onclick="openModal()">🌴 בנה לי חופשה מושלמת</button>
       <a class="bs" href="tel:+972545412040">התקשרו 054-541-2040</a>
     </div>
+    <p class="ig-line"><a href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer">עקבו אחרי הדילים והיעדים באינסטגרם</a></p>
   </div>
 </section>
 </main>
@@ -223,13 +225,37 @@
       <a href="#why">למה אנחנו</a>
       <a href="#faq">שאלות</a>
     </nav>
+    <nav class="fc fc-cities" aria-label="יעדים">
+      <p class="fc-title">יעדים</p>
+      <a href="#gallery" data-dest="athens">אתונה</a>
+      <a href="#gallery" data-dest="budapest">בודפשט</a>
+      <a href="#gallery" data-dest="prague">פראג</a>
+      <a href="#gallery" data-dest="vienna">וינה</a>
+      <a href="#gallery" data-dest="bucharest">בוקרשט</a>
+      <a href="#gallery" data-dest="sofia">סופיה</a>
+      <a href="#gallery" data-dest="larnaca">לרנקה</a>
+      <a href="#gallery" data-dest="rome">רומא</a>
+      <a href="#gallery" data-dest="barcelona">ברצלונה</a>
+      <a href="#gallery" data-dest="rhodes">רודוס</a>
+      <a href="#gallery" data-dest="thailand">תאילנד</a>
+      <a href="#gallery" data-dest="usa">ארה״ב</a>
+      <a href="#gallery" data-dest="tbilisi">טביליסי</a>
+      <a href="#gallery" data-dest="batumi">בטומי</a>
+      <a href="#gallery" data-dest="amsterdam">אמסטרדם</a>
+      <a href="#gallery" data-dest="dubai">דובאי</a>
+    </nav>
     <div class="fc">
       <p class="fc-title">צור קשר</p>
       <a href="tel:+972545412040">054-541-2040</a>
       <a href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-      <a href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a class="fig" href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer"><svg width="16" height="16" aria-hidden="true"><use href="#i-ig"></use></svg> אינסטגרם</a>
       <a href="https://www.tiktok.com/@sason_travel" target="_blank" rel="noopener noreferrer">TikTok</a>
     </div>
+    <nav class="fc" aria-label="מידע">
+      <p class="fc-title">מידע</p>
+      <a href="accessibility.html">הצהרת נגישות</a>
+      <a href="privacy.html">מדיניות פרטיות</a>
+    </nav>
   </div>
   <div class="fb2">
     <p class="cp">© 2026 SASON TRAVEL · כל הזכויות שמורות</p>
@@ -237,7 +263,7 @@
   </div>
 </footer>
 
-<a class="wfab" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ"><svg width="27" height="27" aria-hidden="true"><use href="#i-wa"></use></svg></a>
+<a class="wfab" href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer" aria-label="שליחת הודעה בוואטסאפ"><svg width="27" height="27" aria-hidden="true"><use href="#i-wa"></use></svg></a>
 
 <div class="dov" id="dov" role="dialog" aria-modal="true" aria-label="פרטי יעד"><div class="dp3" id="dpc"></div></div>
 
@@ -349,8 +375,9 @@
         <input class="fin" type="text" id="fno" name="note" placeholder="אלרגיות, דרישות מיוחדות...">
       </div>
     </div>
-    <div id="ferr"></div>
+    <div id="ferr" role="alert"></div>
     <div class="mft" id="mft">
+      <p class="privacy-note" id="privacy-note" hidden>בשליחת הטופס אני מאשר/ת את <a href="privacy.html" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות</a></p>
       <button class="bn2" id="bn" type="button" onclick="nextStep()">המשך ←</button>
       <button class="bbk" id="bb" type="button" onclick="prevStep()" style="display:none">← חזור</button>
     </div>
@@ -366,7 +393,7 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <script src="js/deals.js"></script>
 <script src="js/destinations.js"></script>
 <script src="js/main.js"></script>
