@@ -822,9 +822,14 @@ if (qFrom && qTo) {
 }
 var topnav = document.getElementById("topnav");
 function stickHeader() {
-  if (topnav) topnav.classList.toggle("is-stuck", window.scrollY > 8);
+  if (!topnav) return;
+  var hero = document.querySelector(".hero");
+  var over = false;
+  if (hero) over = hero.getBoundingClientRect().bottom > topnav.offsetHeight + 8;
+  topnav.classList.toggle("over-hero", over);
 }
 window.addEventListener("scroll", stickHeader, { passive: true });
+window.addEventListener("resize", stickHeader);
 stickHeader();
 
 function loadHeroSlides() {
