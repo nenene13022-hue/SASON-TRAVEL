@@ -2,11 +2,13 @@ var WA_NUMBER = "972545412040";
 var SITE_ORIGIN = "https://nenene13022-hue.github.io/SASON-TRAVEL/";
 var WEBP_READY = {
   "images/destinations/amsterdam.jpg": true,
+  "images/destinations/athens.jpg": true,
   "images/destinations/barcelona.jpg": true,
   "images/destinations/bucharest.jpg": true,
   "images/destinations/budapest.jpg": true,
   "images/destinations/dubai.jpg": true,
   "images/destinations/larnaca.jpg": true,
+  "images/destinations/prague-charles.jpg": true,
   "images/destinations/rhodes.jpg": true,
   "images/destinations/rome.jpg": true,
   "images/destinations/sofia.jpg": true,
@@ -97,7 +99,8 @@ function isIsraeliPhone(value) {
 
 function photoHtml(src, alt, width, height, loading) {
   var loadAttr = loading ? ' loading="' + loading + '"' : "";
-  var img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + loadAttr + ' decoding="async">';
+  var priority = loading === "eager" ? ' fetchpriority="high"' : "";
+  var img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + loadAttr + priority + ' decoding="async">';
   if (!WEBP_READY[src]) return img;
   var webp = src.replace(/\.jpe?g$/i, ".webp");
   return '<picture><source srcset="' + esc(webp) + '" type="image/webp">' + img + "</picture>";
@@ -139,14 +142,13 @@ function syncDealJsonLd(active) {
       }
     });
   });
-  var payload = { "@context": "https://schema.org", "@graph": graph };
   if (!existing) {
     existing = document.createElement("script");
     existing.id = "deals-jsonld";
     existing.type = "application/ld+json";
     document.head.appendChild(existing);
   }
-  existing.textContent = JSON.stringify(payload);
+  existing.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": graph });
 }
 
 function stars(count) {
@@ -157,11 +159,33 @@ function stars(count) {
 }
 
 function watchReveal(root) {
+  var nodes = (root || document).querySelectorAll(".rv, .rise");
   var observer = getRevealObserver();
-  if (!observer || typeof document === "undefined") return;
-  (root || document).querySelectorAll(".rv").forEach(function (el) {
-    observer.observe(el);
-  });
+  if (!observer || typeof document === "undefined") {
+    nodes.forEach(function (el) { el.classList.add("vis"); });
+    return;
+  }
+  nodes.forEach(function (el) { observer.observe(el); });
+}
+
+function daysUntil(start, today) {
+  var a = start.split("-").map(Number);
+  var b = today.split("-").map(Number);
+  var from = Date.UTC(b[0], b[1] - 1, b[2]);
+  var to = Date.UTC(a[0], a[1] - 1, a[2]);
+  return Math.round((to - from) / 86400000);
+}
+
+function departureLabel(start, today) {
+  var days = daysUntil(start, today);
+  if (days < 0 || days > 45) return "";
+  if (days === 0) return "יוצאים היום";
+  if (days === 1) return "יוצאים מחר";
+  return "בעוד " + days + " ימים";
+}
+
+function priceAmount(price) {
+  return String(price == null ? "" : price).replace("₪", "").trim();
 }
 
 function renderDeals() {
@@ -191,18 +215,23 @@ function renderDeals() {
     var lines = (deal.lines || []).map(function (line) {
       return "<li>" + esc(line) + "</li>";
     }).join("");
+    var soon = departureLabel(deal.start, today);
+    var soonHtml = soon ? '<p class="dcountdown">' + esc(soon) + "</p>" : "";
     var starRow = deal.stars
-      ? '<div class="dstar" aria-label="' + esc(deal.stars) + ' כוכבים">' + stars(deal.stars) + "</div>"
+      ? '<p class="dstars">' + esc(deal.stars) + " כוכבים</p>"
       : "";
-    return '<article class="dc rv">' +
-      '<div class="di">' + photoHtml(deal.image, deal.imageAlt, 800, 500, "lazy") +
-      '<div class="dtg">' + esc(deal.tag) + "</div></div>" +
-      '<div class="db">' + starRow +
-      '<h3 class="dn">' + esc(deal.title) + "</h3>" +
-      '<p class="dwhen">' + esc(deal.when) + "</p>" +
-      '<ul class="dlines">' + lines + "</ul>" +
-      '<div class="dpr"><div class="dp2">' + esc(deal.price) + " <small>" + esc(deal.priceNote) + "</small></div>" +
-      '<a class="dwb" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " WhatsApp</a></div></div></article>";
+    return '<article class="deal-card" id="deal-' + esc(deal.id) + '">' +
+      '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, "lazy") +
+      '<span class="deal-badge">' + esc(deal.tag) + "</span></div>" +
+      '<div class="deal-body">' +
+      '<h3>' + esc(deal.title) + "</h3>" +
+      starRow +
+      '<p class="deal-dates">' + esc(deal.when) + (soon ? " · " + esc(soon) : "") + "</p>" +
+      '<ul class="chips">' + lines.replace(/<li>/g, '<li class="chip">') + "</ul>" +
+      '<p class="deal-price"><span class="deal-from">החל מ־</span><bdi class="deal-amount" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi></p>" +
+      '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
+      (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · " + esc(deal.credit.license) + "</a>" : "") +
+      '<a class="btn btn-hot btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></article>";
   }).join("");
   watchReveal(grid);
 }
@@ -213,10 +242,9 @@ function renderDestinations() {
   var hasMore = DESTINATIONS.some(function (item) { return item.more; });
   toggle.hidden = !hasMore;
   grid.innerHTML = DESTINATIONS.map(function (item) {
-    return '<button type="button" class="dest-card gi rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
-      photoHtml(item.image, item.imageAlt, 800, 500, "lazy") +
-      '<span class="gib"><span><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></span>" +
-      '<span class="gov"><span>צפו בפרטים ←</span></span></button>';
+    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
+      photoHtml(item.image, item.imageAlt, 800, 1000, "lazy") +
+      '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
   watchReveal(grid);
 }
@@ -234,22 +262,22 @@ function openDest(id) {
   }
   if (!item) return;
   var highlights = item.highlights.map(function (line) {
-    return '<div class="hli">' + esc(line) + "</div>";
+    return "<li>" + esc(line) + "</li>";
   }).join("");
   document.getElementById("dpc").innerHTML =
-    '<button class="dbk" type="button" onclick="closeDest()">← חזרה לאתר</button>' +
-    '<div class="dhero">' + photoHtml(item.image, item.imageAlt, 800, 500) +
-    '<div class="dhero-shade"></div>' +
-    '<div class="dhero-title"><div class="dem">' + item.emoji + "</div><div><h2>" + esc(item.name) + "</h2><p>" + esc(item.countryEn) + "</p></div></div></div>" +
+    '<button class="back-btn" type="button" onclick="closeDest()">חזרה ליעדים</button>' +
+    '<figure class="dhero">' + photoHtml(item.image, item.imageAlt, 800, 500) + "</figure>" +
     creditLine(item.credit) +
+    '<p class="kicker">' + esc(item.countryEn) + "</p>" +
+    '<h2 class="dest-title">' + esc(item.name) + "</h2>" +
     '<div class="dg2"><div class="dcd"><h3>על היעד</h3><p>' + esc(item.desc) + "</p></div>" +
     '<div class="dstack"><div class="dcd"><h3>מתי כדאי</h3><p>' + esc(item.bestTime) + "</p></div>" +
     '<div class="dcd"><h3>טיסה</h3><p>' + esc(item.flight) + "</p></div></div></div>" +
-    '<div class="dhl"><h3>מה לעשות שם?</h3><div class="hlg">' + highlights + "</div></div>" +
+    '<div class="dhl"><h3>מה לעשות שם</h3><ul class="hlg">' + highlights + "</ul></div>" +
     '<div class="ddl"><div><h3>' + esc(item.packageName) + "</h3><p>" + esc(item.packageInfo) + "</p></div>" +
-    '<div class="dpr2">' + esc(item.price) + "<small>" + esc(item.priceNote) + "</small></div></div>" +
-    '<div class="dct"><h3>מעוניינים?</h3><p>שלחו ונחזור אליכם עם הצעה אישית</p>' +
-    '<a class="dwb2" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " WhatsApp עכשיו</a></div>";
+    '<p class="dpr2">' + esc(item.price) + "<span>" + esc(item.priceNote) + "</span></p></div>" +
+    '<div class="dct"><h3>לבקשת הצעה</h3><p>שלחו הודעה ונחזור עם טיסה ומלון.</p>' +
+    '<a class="btn btn-primary dwb2" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div>";
   var dov = document.getElementById("dov");
   dov.classList.add("open");
   document.body.style.overflow = "hidden";
@@ -257,7 +285,7 @@ function openDest(id) {
     history.pushState({ sasonDest: id }, "");
     destState = true;
   }
-  document.querySelector("#dov .dbk").focus();
+  document.querySelector("#dov .back-btn").focus();
 }
 
 var destState = false;
@@ -265,7 +293,7 @@ var destState = false;
 function closeDest(fromPop) {
   var dov = document.getElementById("dov");
   dov.classList.remove("open");
-  if (!document.getElementById("modal").classList.contains("open")) document.body.style.overflow = "";
+  document.body.style.overflow = "";
   if (fromPop === true) {
     destState = false;
     return;
@@ -317,7 +345,7 @@ function toggleMenu() {
 }
 
 function showError(message, field) {
-  document.getElementById("ferr").innerHTML = '<div class="eb">⚠️ ' + esc(message) + "</div>";
+  document.getElementById("ferr").innerHTML = '<div class="eb">' + esc(message) + "</div>";
   if (field) {
     field.style.borderColor = "rgba(255,0,0,0.4)";
     field.focus();
@@ -337,14 +365,14 @@ function showStep(index) {
     if (step) step.style.display = i === index ? "block" : "none";
   }
   document.getElementById("pf").style.width = ((index + 1) / TOT * 100) + "%";
-  document.getElementById("bb").style.display = index > 0 ? "flex" : "none";
+  document.getElementById("bb").style.display = index > 0 ? "inline-flex" : "none";
   var next = document.getElementById("bn");
   if (index === TOT - 1) {
-    next.textContent = "🚀 שלחו לי הצעה!";
-    next.className = "bs2";
+    next.textContent = "שליחת הבקשה";
+    next.className = "btn btn-primary bs2";
   } else {
-    next.textContent = "המשך ←";
-    next.className = "bn2";
+    next.textContent = "המשך";
+    next.className = "btn btn-primary bn2";
   }
   if (index === 1) {
     var kids = document.getElementById("ks");
@@ -443,7 +471,7 @@ function setKidAge(index, value) {
   fd.kidsAges[index] = value;
 }
 
-function openModal() {
+function resetForm() {
   cur = 0;
   fd = emptyLead();
   document.querySelectorAll(".op").forEach(function (option) {
@@ -460,22 +488,26 @@ function openModal() {
   document.getElementById("fn").value = "";
   document.getElementById("fp").value = "";
   document.getElementById("fno").value = "";
+  var destFree = document.getElementById("dest-free");
+  if (destFree) destFree.value = "";
   var adults = document.querySelector("#s1 input[type=number]");
   if (adults) adults.value = "2";
   var kids = document.querySelector("#ks input[type=number]");
   if (kids) kids.value = "1";
-  document.getElementById("modal").classList.add("open");
   document.getElementById("mbo").style.display = "";
   document.getElementById("mft").style.display = "";
   document.querySelector("#modal .mh").style.display = "";
   document.getElementById("suc").classList.remove("show");
-  document.body.style.overflow = "hidden";
   showStep(0);
-  document.querySelector("#modal .mc").focus();
+}
+
+function openModal() {
+  if (document.getElementById("suc").classList.contains("show")) resetForm();
+  var contact = document.getElementById("contact");
+  if (contact) contact.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function closeModal() {
-  document.getElementById("modal").classList.remove("open");
   document.body.style.overflow = "";
 }
 
@@ -603,7 +635,6 @@ function submitLead() {
   document.getElementById("suc").classList.add("show");
   window.open(url, "_blank", "noopener");
   if (typeof emailjs !== "undefined" && emailjs.send) {
-    // The recipient is the template's To Email field in the EmailJS dashboard.
     emailjs.send("service_fz9q48h", "template_cz6mcqi", {
       from_name: name,
       phone: phone,
@@ -613,28 +644,27 @@ function submitLead() {
 }
 
 if (typeof document !== "undefined") {
-document.getElementById("dest-grid").addEventListener("click", function (event) {
-  var card = event.target.closest("[data-id]");
-  if (card) openDest(card.getAttribute("data-id"));
-});
-
-document.getElementById("site-menu").addEventListener("click", function (event) {
-  if (event.target.closest("a")) setMenu(false);
-});
-
-document.getElementById("modal").addEventListener("click", function (event) {
-  if (event.target === this) closeModal();
+document.getElementById("dov").addEventListener("keydown", function (event) {
+  if (event.key !== "Tab" || !this.classList.contains("open")) return;
+  var focusable = this.querySelectorAll("a[href], button, input, select, textarea");
+  if (!focusable.length) return;
+  var first = focusable[0];
+  var last = focusable[focusable.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus();
+  }
 });
 
 document.getElementById("dov").addEventListener("click", function (event) {
   if (event.target === this) closeDest();
 });
 
-var footerCities = document.querySelector(".fc-cities");
-if (footerCities) {
-  footerCities.addEventListener("click", function (event) {
-    var link = event.target.closest("[data-dest]");
-    if (!link) return;
+document.querySelectorAll("[data-dest]").forEach(function (link) {
+  link.addEventListener("click", function (event) {
     var id = link.getAttribute("data-dest");
     var exists = false;
     for (var i = 0; i < DESTINATIONS.length; i++) {
@@ -645,11 +675,20 @@ if (footerCities) {
     setMenu(false);
     openDest(id);
   });
-}
+});
 
 window.addEventListener("popstate", function () {
   if (!destState) return;
   closeDest(true);
+});
+
+document.getElementById("dest-grid").addEventListener("click", function (event) {
+  var card = event.target.closest("[data-id]");
+  if (card) openDest(card.getAttribute("data-id"));
+});
+
+document.getElementById("site-menu").addEventListener("click", function (event) {
+  if (event.target.closest("a")) setMenu(false);
 });
 
 document.getElementById("df").addEventListener("input", function () {
@@ -668,18 +707,160 @@ document.getElementById("dt").addEventListener("input", function () {
 
 document.addEventListener("keydown", function (event) {
   if (event.key !== "Escape") return;
-  if (document.getElementById("modal").classList.contains("open")) closeModal();
-  else if (document.getElementById("dov").classList.contains("open")) closeDest();
+  if (document.getElementById("dov").classList.contains("open")) closeDest();
   else if (document.getElementById("topnav").classList.contains("menu-open")) setMenu(false);
 });
 
 window.addEventListener("resize", function () {
-  if (window.innerWidth > 700) setMenu(false);
+  if (window.innerWidth > 959) setMenu(false);
 });
+
+function hebrewDate(iso) {
+  if (!iso || iso.length < 10) return "";
+  return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
+}
+
+function showHebrewDate(input) {
+  var iso = input.dataset.iso || "";
+  input.type = "text";
+  input.value = hebrewDate(iso);
+}
+
+function armHebrewDate(input, minFor) {
+  input.addEventListener("focus", function () {
+    var iso = input.dataset.iso || "";
+    input.type = "date";
+    input.lang = "he";
+    input.min = minFor();
+    input.value = iso;
+  });
+  input.addEventListener("change", function () {
+    if (input.type === "date") input.dataset.iso = input.value || "";
+  });
+  input.addEventListener("blur", function () {
+    if (input.type === "date") input.dataset.iso = input.value || "";
+    showHebrewDate(input);
+  });
+}
+
+function sendQuick(event) {
+  event.preventDefault();
+  var destEl = document.getElementById("q-dest");
+  var fromEl = document.getElementById("q-from");
+  var toEl = document.getElementById("q-to");
+  var dest = destEl.value.trim();
+  var from = fromEl.dataset.iso || "";
+  var to = toEl.dataset.iso || "";
+  var people = document.getElementById("q-people").value;
+  var err = document.getElementById("q-err");
+  if (!dest) {
+    if (err) err.textContent = "כתבו יעד";
+    destEl.focus();
+    return false;
+  }
+  if (from && to && to < from) {
+    if (err) err.textContent = "תאריך החזרה צריך להיות אחרי היציאה";
+    document.getElementById("q-to").focus();
+    return false;
+  }
+  if (err) err.textContent = "";
+  var text = [
+    "היי SASON TRAVEL, אשמח להצעה מהירה.",
+    "",
+    "יעד: " + dest,
+    "תאריך יציאה: " + formatDmyOrBlank(from),
+    "תאריך חזרה: " + formatDmyOrBlank(to),
+    "נוסעים: " + (people || "לא צוין")
+  ].join("\n");
+  window.open(waLink(text), "_blank", "noopener");
+  return false;
+}
+
+function setCategory(button, name) {
+  document.querySelectorAll(".cat-tab").forEach(function (tab) {
+    var on = tab === button;
+    tab.classList.toggle("on", on);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  var packages = name === "packages";
+  var grid = document.getElementById("deals-grid");
+  var foot = document.getElementById("deals-foot");
+  var ask = document.getElementById("cat-ask");
+  var empty = document.getElementById("deals-empty");
+  var hasDeals = !!(grid && grid.children.length);
+  if (grid) grid.hidden = !packages || !hasDeals;
+  if (foot) foot.hidden = !packages || !hasDeals;
+  if (empty) empty.hidden = !packages || hasDeals;
+  if (ask) {
+    ask.hidden = packages;
+    var label = ask.querySelector("[data-kind]");
+    if (label) label.textContent = name === "ski" ? "סקי" : "טיסות";
+  }
+}
+
+function sendCategory() {
+  var kind = document.querySelector("#cat-ask [data-kind]");
+  var name = kind ? kind.textContent : "הצעה";
+  window.open(waLink("היי SASON TRAVEL, אשמח להצעה ל" + name + "."), "_blank", "noopener");
+}
 
 renderDeals();
 renderDestinations();
 watchReveal(document);
+resetForm();
+var qFrom = document.getElementById("q-from");
+var qTo = document.getElementById("q-to");
+if (qFrom && qTo) {
+  armHebrewDate(qFrom, function () { return todayInIsrael(); });
+  armHebrewDate(qTo, function () { return qFrom.dataset.iso || todayInIsrael(); });
+  qFrom.addEventListener("change", function () {
+    if (qTo.dataset.iso && qFrom.dataset.iso && qTo.dataset.iso < qFrom.dataset.iso) {
+      qTo.dataset.iso = "";
+      showHebrewDate(qTo);
+    }
+  });
+}
+var topnav = document.getElementById("topnav");
+function stickHeader() {
+  if (topnav) topnav.classList.toggle("is-stuck", window.scrollY > 8);
+}
+window.addEventListener("scroll", stickHeader, { passive: true });
+stickHeader();
+
+function loadHeroSlides() {
+  document.querySelectorAll(".hero-slides [data-srcset], .hero-slides [data-src]").forEach(function (el) {
+    if (el.hasAttribute("data-srcset")) {
+      el.setAttribute("srcset", el.getAttribute("data-srcset"));
+      el.removeAttribute("data-srcset");
+    }
+    if (el.hasAttribute("data-src")) {
+      el.src = el.getAttribute("data-src");
+      el.removeAttribute("data-src");
+    }
+  });
+}
+
+function clearFab() {
+  var fab = document.querySelector(".wfab");
+  var submit = document.getElementById("bn");
+  var dov = document.getElementById("dov");
+  if (!fab) return;
+  var hide = !!(dov && dov.classList.contains("open"));
+  if (!hide && submit) {
+    var shown = submit.getClientRects().length > 0;
+    if (shown) {
+      var a = fab.getBoundingClientRect();
+      var b = submit.getBoundingClientRect();
+      hide = !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+    }
+  }
+  fab.classList.toggle("is-clear", hide);
+}
+
+window.addEventListener("load", loadHeroSlides);
+window.addEventListener("scroll", clearFab, { passive: true });
+window.addEventListener("resize", clearFab);
+clearFab();
 
 function initEmailJs() {
   if (typeof emailjs !== "undefined" && emailjs.init) emailjs.init("dX1N7qdSYPAGsmx9i");

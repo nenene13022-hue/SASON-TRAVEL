@@ -38,7 +38,7 @@ var DEALS = [
     price: "1,407 ₪",
     priceNote: "לאדם בחדר זוגי",
     image: "images/destinations/athens.jpg",
-    imageAlt: "סמטאות לבנות ומדרגות אבן בשכונה יוונית",
+    imageAlt: "הפרתנון על האקרופוליס באתונה",
     waText: "היי SASON TRAVEL, אני מעוניין בדיל אתונה 28/12/2026–31/12/2026"
   },
   {
@@ -79,8 +79,13 @@ var DEALS = [
     ],
     price: "1,498 ₪",
     priceNote: "לאדם בחדר זוגי",
-    image: "images/destinations/prague.jpg",
-    imageAlt: "המוזיאון הלאומי בכיכר ואצלב בפראג",
+    image: "images/destinations/prague-charles.jpg",
+    imageAlt: "גשר קארל ומגדל הגשר הישן בפראג",
+    credit: {
+      name: "DXR",
+      license: "CC BY-SA 4.0",
+      href: "https://commons.wikimedia.org/wiki/File:North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most,_Prague_20160808_1.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל פראג — Grandium Hotel Prague, 1/2/2027–4/2/2027"
   },
   {
