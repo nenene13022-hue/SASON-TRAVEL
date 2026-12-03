@@ -66,6 +66,204 @@ function waLink(text) {
   return "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
 }
 
+var EMAILJS_SERVICE = "service_fz9q48h";
+var EMAILJS_TEMPLATE = "template_cz6mcqi";
+var EMAILJS_KEY = "dX1N7qdSYPAGsmx9i";
+var OWNER_EMAIL = "nenene13022@gmail.com";
+var EMAIL_ENDPOINT = "https://api.emailjs.com/api/v1.0/email/send";
+var EMAIL_TIMEOUT_MS = 6000;
+var quoteBusy = false;
+
+function isInAppBrowser() {
+  var ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  if (/TikTok|musical_ly|Bytedance|ByteDance|ByteLocale|trill_|aweme_|AppName\/trill/i.test(ua)) return true;
+  if (/Instagram|FBAN|FBAV|FB_IAB|FB4A|Line\/|MicroMessenger|Snapchat|Twitter|LinkedInApp/i.test(ua)) return true;
+  if (/; wv\)|WebView|WKWebView/i.test(ua)) return true;
+  if (/iPhone|iPad|iPod/i.test(ua) && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua)) return true;
+  return false;
+}
+
+function isEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(value || "").trim());
+}
+
+function quoteTime() {
+  try {
+    return new Intl.DateTimeFormat("he-IL", {
+      timeZone: "Asia/Jerusalem",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit"
+    }).format(new Date());
+  } catch (err) {
+    return "";
+  }
+}
+
+function buildTemplateParams(fields) {
+  var name = fields.name || "";
+  var phone = fields.phone || "";
+  var email = fields.email || "";
+  return {
+    name: name,
+    from_name: name,
+    to_name: "SASON TRAVEL",
+    phone: phone,
+    tel: phone,
+    email: email,
+    from_email: email,
+    reply_to: email,
+    to_email: OWNER_EMAIL,
+    time: quoteTime(),
+    message: fields.message || "",
+    subject: "בקשת הצעה — " + (name || "לקוח מהאתר")
+  };
+}
+
+function waitAtMost(promise, ms) {
+  return new Promise(function (resolve, reject) {
+    var settled = false;
+    var timer = setTimeout(function () {
+      if (settled) return;
+      settled = true;
+      var err = new Error("timeout");
+      err.code = "timeout";
+      reject(err);
+    }, ms);
+    promise.then(function (value) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(value);
+    }, function (err) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      reject(err);
+    });
+  });
+}
+
+function sendViaRest(params) {
+  var body = JSON.stringify({
+    service_id: EMAILJS_SERVICE,
+    template_id: EMAILJS_TEMPLATE,
+    user_id: EMAILJS_KEY,
+    template_params: params
+  });
+  function post(useKeepalive) {
+    var opts = {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: body,
+      mode: "cors",
+      credentials: "omit",
+      cache: "no-store"
+    };
+    if (useKeepalive) opts.keepalive = true;
+    return fetch(EMAIL_ENDPOINT, opts).then(function (res) {
+      if (!res.ok) {
+        var error = new Error("HTTP " + res.status);
+        error.status = res.status;
+        throw error;
+      }
+      return res;
+    });
+  }
+  try {
+    return post(true).catch(function (err) {
+      if (err && err.status) throw err;
+      return post(false);
+    });
+  } catch (err) {
+    return post(false);
+  }
+}
+
+function sendViaSdk(params) {
+  return new Promise(function (resolve, reject) {
+    if (typeof emailjs === "undefined" || !emailjs.send) {
+      reject(new Error("sdk-missing"));
+      return;
+    }
+    try {
+      if (emailjs.init) emailjs.init(EMAILJS_KEY);
+    } catch (err) {}
+    var result;
+    try {
+      result = emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, params);
+    } catch (err) {
+      reject(err);
+      return;
+    }
+    if (result && result.then) result.then(resolve, reject);
+    else resolve(result);
+  });
+}
+
+function sendQuoteEmail(fields) {
+  var params = buildTemplateParams(fields);
+  if (typeof fetch !== "function") return waitAtMost(sendViaSdk(params), EMAIL_TIMEOUT_MS);
+  return waitAtMost(sendViaRest(params), EMAIL_TIMEOUT_MS).catch(function (err) {
+    if (err && (err.status || err.code === "timeout")) throw err;
+    return waitAtMost(sendViaSdk(params), EMAIL_TIMEOUT_MS);
+  });
+}
+
+function goWhatsApp(url) {
+  if (isInAppBrowser()) {
+    window.location.href = url;
+    return;
+  }
+  var popup = null;
+  try {
+    popup = window.open(url, "_blank");
+  } catch (err) {
+    popup = null;
+  }
+  if (popup) {
+    try { popup.opener = null; } catch (err2) {}
+  }
+}
+
+function openWhatsAppAfterEmail(ok, url) {
+  if (!ok) return;
+  window.setTimeout(function () {
+    goWhatsApp(url);
+  }, isInAppBrowser() ? 650 : 0);
+}
+
+function armWhatsAppLink(link, url) {
+  if (!link) return;
+  link.href = url;
+  if (isInAppBrowser()) {
+    link.removeAttribute("target");
+    link.removeAttribute("rel");
+  } else {
+    link.setAttribute("target", "_blank");
+    link.setAttribute("rel", "noopener noreferrer");
+  }
+}
+
+function fillQuoteStatus(box, ok, url) {
+  if (!box) return;
+  while (box.firstChild) box.removeChild(box.firstChild);
+  var text = document.createElement("p");
+  text.className = ok ? "q-ok" : "q-bad";
+  text.textContent = ok
+    ? "הבקשה נשלחה. נחזור אליכם בהקדם. אם וואטסאפ לא נפתח, לחצו על הכפתור."
+    : "לא הצלחנו לשלוח את המייל. לחצו על וואטסאפ כדי שהבקשה תגיע.";
+  var link = document.createElement("a");
+  link.className = "btn btn-hot q-wa";
+  link.textContent = "שליחה בוואטסאפ";
+  armWhatsAppLink(link, url);
+  box.appendChild(text);
+  box.appendChild(link);
+  box.hidden = false;
+}
+
 function todayInIsrael(now) {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Jerusalem",
@@ -231,7 +429,10 @@ function renderDeals() {
       '<p class="deal-price"><span class="deal-from">החל מ־</span><bdi class="deal-amount" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi></p>" +
       '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
       (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · " + esc(deal.credit.license) + "</a>" : "") +
-      '<a class="btn btn-hot btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></article>";
+      '<div class="deal-actions">' +
+      '<a class="btn btn-hot btn-block" href="#contact" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
+      '<a class="btn btn-wa btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a>" +
+      "</div></div></article>";
   }).join("");
   watchReveal(grid);
 }
@@ -487,6 +688,8 @@ function resetForm() {
   to.value = "";
   document.getElementById("fn").value = "";
   document.getElementById("fp").value = "";
+  var emailField = document.getElementById("fe");
+  if (emailField) emailField.value = "";
   document.getElementById("fno").value = "";
   var destFree = document.getElementById("dest-free");
   if (destFree) destFree.value = "";
@@ -498,6 +701,9 @@ function resetForm() {
   document.getElementById("mft").style.display = "";
   document.querySelector("#modal .mh").style.display = "";
   document.getElementById("suc").classList.remove("show");
+  var nextBtn = document.getElementById("bn");
+  if (nextBtn) nextBtn.disabled = false;
+  quoteBusy = false;
   showStep(0);
 }
 
@@ -581,7 +787,7 @@ function blank(value) {
   return value && String(value).trim() ? String(value).trim() : "לא צוין";
 }
 
-function leadMessage(name, phone, note) {
+function leadMessage(name, phone, note, email) {
   var kids = fd.isF
     ? fd.numKids + " (גילאים: " + (fd.kidsAges || []).join(", ") + ")"
     : "ללא";
@@ -590,6 +796,7 @@ function leadMessage(name, phone, note) {
     "",
     "שם: " + name,
     "טלפון: " + phone,
+    "אימייל: " + (email || "לא צוין"),
     "סוג נסיעה: " + blank(fd.trip),
     "מבוגרים: " + blank(fd.people),
     "ילדים: " + kids,
@@ -606,11 +813,35 @@ function leadMessage(name, phone, note) {
   ].join("\n");
 }
 
+function showLeadResult(ok, url) {
+  var title = document.getElementById("suc-title");
+  var body = document.getElementById("suc-text");
+  if (title) title.textContent = ok ? "הבקשה נשלחה" : "המייל לא נשלח";
+  if (body) {
+    body.textContent = ok
+      ? "קיבלנו את הפרטים במייל ונחזור אליכם. אם וואטסאפ לא נפתח, לחצו על הכפתור."
+      : "לא הצלחנו לשלוח את המייל מהדפדפן הזה. לחצו על וואטסאפ כדי שהבקשה תגיע אלינו.";
+  }
+  armWhatsAppLink(document.getElementById("cwa"), url);
+  document.getElementById("mbo").style.display = "none";
+  document.getElementById("mft").style.display = "none";
+  document.querySelector("#modal .mh").style.display = "none";
+  document.getElementById("suc").classList.add("show");
+  var next = document.getElementById("bn");
+  if (next) {
+    next.disabled = false;
+    next.textContent = "שליחת הבקשה";
+  }
+}
+
 function submitLead() {
+  if (quoteBusy) return;
   var nameField = document.getElementById("fn");
   var phoneField = document.getElementById("fp");
+  var emailField = document.getElementById("fe");
   var name = nameField.value.trim();
   var phone = phoneField.value.trim();
+  var email = emailField ? emailField.value.trim() : "";
   if (!name) {
     showError("נא למלא שם", nameField);
     return;
@@ -623,24 +854,30 @@ function submitLead() {
     showError("נא להזין מספר טלפון ישראלי תקין (נייד או קווי, לדוגמה 05X-XXXXXXX)", phoneField);
     return;
   }
+  if (email && !isEmail(email)) {
+    showError("נא להזין אימייל תקין, או להשאיר את השדה ריק", emailField);
+    return;
+  }
   fd.dateFrom = document.getElementById("df").value;
   fd.dateTo = document.getElementById("dt").value;
   var note = document.getElementById("fno").value.trim();
-  var text = leadMessage(name, phone, note);
+  var text = leadMessage(name, phone, note, email);
   var url = waLink(text);
-  document.getElementById("cwa").href = url;
-  document.getElementById("mbo").style.display = "none";
-  document.getElementById("mft").style.display = "none";
-  document.querySelector("#modal .mh").style.display = "none";
-  document.getElementById("suc").classList.add("show");
-  window.open(url, "_blank", "noopener");
-  if (typeof emailjs !== "undefined" && emailjs.send) {
-    emailjs.send("service_fz9q48h", "template_cz6mcqi", {
-      from_name: name,
-      phone: phone,
-      message: text
-    }).catch(function () {});
+  var next = document.getElementById("bn");
+  quoteBusy = true;
+  if (next) {
+    next.disabled = true;
+    next.textContent = "שולחים…";
   }
+  clearError();
+  sendQuoteEmail({ name: name, phone: phone, email: email, message: text }).then(function () {
+    quoteBusy = false;
+    showLeadResult(true, url);
+    openWhatsAppAfterEmail(true, url);
+  }, function () {
+    quoteBusy = false;
+    showLeadResult(false, url);
+  });
 }
 
 if (typeof document !== "undefined") {
@@ -686,6 +923,15 @@ document.getElementById("dest-grid").addEventListener("click", function (event) 
   var card = event.target.closest("[data-id]");
   if (card) openDest(card.getAttribute("data-id"));
 });
+
+document.getElementById("deals-grid").addEventListener("click", function (event) {
+  var link = event.target.closest("[data-quote]");
+  if (!link) return;
+  prefillFromDeal(link.getAttribute("data-quote"));
+});
+
+var fullQuoteLink = document.getElementById("q-full");
+if (fullQuoteLink) fullQuoteLink.addEventListener("click", copyQuickToFull);
 
 document.getElementById("site-menu").addEventListener("click", function (event) {
   if (event.target.closest("a")) setMenu(false);
@@ -743,37 +989,156 @@ function armHebrewDate(input, minFor) {
   });
 }
 
+function quickMessage(fields) {
+  return [
+    "היי SASON TRAVEL, אשמח להצעה מהירה.",
+    "",
+    "שם: " + fields.name,
+    "טלפון: " + fields.phone,
+    "אימייל: לא צוין",
+    "יעד: " + fields.dest,
+    "תאריך יציאה: " + formatDmyOrBlank(fields.from),
+    "תאריך חזרה: " + formatDmyOrBlank(fields.to),
+    "נוסעים: " + (fields.people || "לא צוין")
+  ].join("\n");
+}
+
 function sendQuick(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
+  if (quoteBusy) return false;
   var destEl = document.getElementById("q-dest");
   var fromEl = document.getElementById("q-from");
   var toEl = document.getElementById("q-to");
+  var nameEl = document.getElementById("q-name");
+  var phoneEl = document.getElementById("q-phone");
   var dest = destEl.value.trim();
   var from = fromEl.dataset.iso || "";
   var to = toEl.dataset.iso || "";
+  var name = nameEl ? nameEl.value.trim() : "";
+  var phone = phoneEl ? phoneEl.value.trim() : "";
   var people = document.getElementById("q-people").value;
   var err = document.getElementById("q-err");
-  if (!dest) {
-    if (err) err.textContent = "כתבו יעד";
-    destEl.focus();
+  var status = document.getElementById("q-status");
+  var button = document.getElementById("q-submit");
+  function fail(message, field) {
+    if (err) err.textContent = message;
+    if (field) field.focus();
     return false;
   }
-  if (from && to && to < from) {
-    if (err) err.textContent = "תאריך החזרה צריך להיות אחרי היציאה";
-    document.getElementById("q-to").focus();
-    return false;
-  }
+  if (!dest) return fail("כתבו יעד", destEl);
+  if (from && to && to < from) return fail("תאריך החזרה צריך להיות אחרי היציאה", toEl);
+  if (!name) return fail("כתבו שם", nameEl);
+  if (!phone) return fail("כתבו טלפון", phoneEl);
+  if (!isIsraeliPhone(phone)) return fail("נא להזין מספר טלפון ישראלי תקין (לדוגמה 05X-XXXXXXX)", phoneEl);
   if (err) err.textContent = "";
-  var text = [
-    "היי SASON TRAVEL, אשמח להצעה מהירה.",
-    "",
-    "יעד: " + dest,
-    "תאריך יציאה: " + formatDmyOrBlank(from),
-    "תאריך חזרה: " + formatDmyOrBlank(to),
-    "נוסעים: " + (people || "לא צוין")
-  ].join("\n");
-  window.open(waLink(text), "_blank", "noopener");
+  var fields = { name: name, phone: phone, email: "", dest: dest, from: from, to: to, people: people };
+  var text = quickMessage(fields);
+  var url = waLink(text);
+  quoteBusy = true;
+  if (button) {
+    button.disabled = true;
+    button.textContent = "שולחים…";
+  }
+  if (status) {
+    status.hidden = false;
+    status.textContent = "שולחים את הבקשה…";
+  }
+  sendQuoteEmail({ name: name, phone: phone, email: "", message: text }).then(function () {
+    quoteBusy = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = "שלחו לי הצעה";
+    }
+    fillQuoteStatus(status, true, url);
+    openWhatsAppAfterEmail(true, url);
+  }, function () {
+    quoteBusy = false;
+    if (button) {
+      button.disabled = false;
+      button.textContent = "שלחו לי הצעה";
+    }
+    fillQuoteStatus(status, false, url);
+  });
   return false;
+}
+
+function copyQuickToFull() {
+  var destEl = document.getElementById("q-dest");
+  var fromEl = document.getElementById("q-from");
+  var toEl = document.getElementById("q-to");
+  var nameEl = document.getElementById("q-name");
+  var phoneEl = document.getElementById("q-phone");
+  var peopleEl = document.getElementById("q-people");
+  var dest = destEl && destEl.value.trim();
+  var from = (fromEl && fromEl.dataset.iso) || "";
+  var to = (toEl && toEl.dataset.iso) || "";
+  if (dest) {
+    fd.dest = dest;
+    var destFree = document.getElementById("dest-free");
+    if (destFree) destFree.value = dest;
+  }
+  if (from) {
+    fd.dateFrom = from;
+    var df = document.getElementById("df");
+    if (df) df.value = from;
+  }
+  if (to) {
+    fd.dateTo = to;
+    var dt = document.getElementById("dt");
+    if (dt) dt.value = to;
+  }
+  if (peopleEl && peopleEl.value) {
+    fd.people = parseInt(peopleEl.value, 10) || fd.people;
+    var adults = document.querySelector("#s1 input[type=number]");
+    if (adults) adults.value = String(fd.people);
+  }
+  if (nameEl && nameEl.value.trim()) {
+    var fn = document.getElementById("fn");
+    if (fn) fn.value = nameEl.value.trim();
+  }
+  if (phoneEl && phoneEl.value.trim()) {
+    var fp = document.getElementById("fp");
+    if (fp) fp.value = phoneEl.value.trim();
+  }
+}
+
+function prefillFromDeal(id) {
+  var deal = null;
+  var i;
+  for (i = 0; i < DEALS.length; i++) {
+    if (DEALS[i].id === id) deal = DEALS[i];
+  }
+  if (!deal) return;
+  fd.dest = deal.title;
+  fd.dateFrom = deal.start || "";
+  fd.dateTo = deal.end || "";
+  var destFree = document.getElementById("dest-free");
+  if (destFree) destFree.value = deal.title;
+  var qdest = document.getElementById("q-dest");
+  if (qdest) qdest.value = deal.title;
+  var from = document.getElementById("df");
+  var to = document.getElementById("dt");
+  if (from && deal.start) {
+    from.value = deal.start;
+    from.min = todayInIsrael();
+  }
+  if (to && deal.end) {
+    to.value = deal.end;
+    if (deal.start) to.min = deal.start;
+  }
+  var qFrom = document.getElementById("q-from");
+  var qTo = document.getElementById("q-to");
+  if (qFrom && deal.start) {
+    qFrom.dataset.iso = deal.start;
+    showHebrewDate(qFrom);
+  }
+  if (qTo && deal.end) {
+    qTo.dataset.iso = deal.end;
+    showHebrewDate(qTo);
+  }
+  var note = document.getElementById("fno");
+  var line = "מעוניין בדיל: " + deal.title + (deal.when ? " (" + deal.when + ")" : "");
+  if (note && !note.value.trim()) note.value = line;
 }
 
 function setCategory(button, name) {
@@ -801,7 +1166,13 @@ function setCategory(button, name) {
 function sendCategory() {
   var kind = document.querySelector("#cat-ask [data-kind]");
   var name = kind ? kind.textContent : "הצעה";
-  window.open(waLink("היי SASON TRAVEL, אשמח להצעה ל" + name + "."), "_blank", "noopener");
+  fd.dest = name;
+  var destFree = document.getElementById("dest-free");
+  if (destFree) destFree.value = name;
+  var qdest = document.getElementById("q-dest");
+  if (qdest && !qdest.value.trim()) qdest.value = name;
+  var contact = document.getElementById("contact");
+  if (contact && contact.scrollIntoView) contact.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 renderDeals();
@@ -847,16 +1218,23 @@ function loadHeroSlides() {
 
 function clearFab() {
   var fab = document.querySelector(".wfab");
-  var submit = document.getElementById("bn");
   var dov = document.getElementById("dov");
   if (!fab) return;
   var hide = !!(dov && dov.classList.contains("open"));
-  if (!hide && submit) {
-    var shown = submit.getClientRects().length > 0;
-    if (shown) {
-      var a = fab.getBoundingClientRect();
+  var targets = [document.getElementById("bn"), document.getElementById("q-submit")];
+  var quotes = document.querySelectorAll("[data-quote]");
+  var i;
+  for (i = 0; i < quotes.length; i++) targets.push(quotes[i]);
+  if (!hide) {
+    var a = fab.getBoundingClientRect();
+    for (i = 0; i < targets.length; i++) {
+      var submit = targets[i];
+      if (!submit || !submit.getClientRects().length) continue;
       var b = submit.getBoundingClientRect();
-      hide = !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+      if (!(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom)) {
+        hide = true;
+        break;
+      }
     }
   }
   fab.classList.toggle("is-clear", hide);
