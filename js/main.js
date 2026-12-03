@@ -85,7 +85,7 @@ function stars(count) {
 }
 
 function watchReveal(root) {
-  var nodes = (root || document).querySelectorAll(".rv");
+  var nodes = (root || document).querySelectorAll(".rv, .rise");
   var observer = getRevealObserver();
   if (!observer || typeof document === "undefined") {
     nodes.forEach(function (el) { el.classList.add("vis"); });
@@ -158,17 +158,19 @@ function renderDeals() {
     var soon = departureLabel(deal.start, today);
     var soonHtml = soon ? '<p class="dcountdown">' + esc(soon) + "</p>" : "";
     var starRow = deal.stars
-      ? '<p class="dstar">' + esc(deal.stars) + " כוכבים</p>"
+      ? '<p class="dstars">' + esc(deal.stars) + " כוכבים</p>"
       : "";
-    return '<article class="dc" id="deal-' + esc(deal.id) + '">' +
-      '<div class="di"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="1000" loading="lazy" decoding="async">' +
-      '<div class="dtg">' + esc(deal.tag) + "</div>" + soonHtml + "</div>" +
-      '<div class="db">' + starRow +
-      '<h3 class="dn">' + esc(deal.title) + "</h3>" +
-      '<p class="dwhen">' + esc(deal.when) + "</p>" +
-      '<ul class="dlines">' + lines + "</ul>" +
-      '<div class="dpr"><p class="dp2"><span class="price-from">מ־</span><bdi class="price-num" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi> <small>" + esc(deal.priceNote) + "</small></p>" +
-      '<a class="btn btn-hot" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></div></article>";
+    return '<article class="deal-card" id="deal-' + esc(deal.id) + '">' +
+      '<div class="deal-photo"><img src="' + esc(deal.image) + '" alt="' + esc(deal.imageAlt) + '" width="800" height="500" loading="lazy" decoding="async">' +
+      '<span class="deal-badge">' + esc(deal.tag) + "</span></div>" +
+      '<div class="deal-body">' +
+      '<h3>' + esc(deal.title) + "</h3>" +
+      starRow +
+      '<p class="deal-dates">' + esc(deal.when) + (soon ? " · " + esc(soon) : "") + "</p>" +
+      '<ul class="chips">' + lines.replace(/<li>/g, '<li class="chip">') + "</ul>" +
+      '<p class="deal-price"><span class="deal-from">החל מ־</span><bdi class="deal-amount" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi></p>" +
+      '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
+      '<a class="btn btn-hot btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a></div></article>";
   }).join("");
   watchReveal(grid);
 }
@@ -608,10 +610,84 @@ window.addEventListener("resize", function () {
   if (window.innerWidth > 959) setMenu(false);
 });
 
+function sendQuick(event) {
+  event.preventDefault();
+  var destEl = document.getElementById("q-dest");
+  var dest = destEl.value.trim();
+  var from = document.getElementById("q-from").value;
+  var to = document.getElementById("q-to").value;
+  var people = document.getElementById("q-people").value;
+  var err = document.getElementById("q-err");
+  if (!dest) {
+    if (err) err.textContent = "כתבו יעד";
+    destEl.focus();
+    return false;
+  }
+  if (from && to && to < from) {
+    if (err) err.textContent = "תאריך החזרה צריך להיות אחרי היציאה";
+    document.getElementById("q-to").focus();
+    return false;
+  }
+  if (err) err.textContent = "";
+  var text = [
+    "היי SASON TRAVEL, אשמח להצעה מהירה.",
+    "",
+    "יעד: " + dest,
+    "תאריך יציאה: " + (from || "לא צוין"),
+    "תאריך חזרה: " + (to || "לא צוין"),
+    "נוסעים: " + (people || "לא צוין")
+  ].join("\n");
+  window.open(waLink(text), "_blank", "noopener");
+  return false;
+}
+
+function setCategory(button, name) {
+  document.querySelectorAll(".cat-tab").forEach(function (tab) {
+    var on = tab === button;
+    tab.classList.toggle("on", on);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  var packages = name === "packages";
+  var grid = document.getElementById("deals-grid");
+  var note = document.getElementById("deals-note");
+  var foot = document.getElementById("deals-foot");
+  var ask = document.getElementById("cat-ask");
+  if (grid) grid.hidden = !packages || !grid.children.length;
+  if (foot) foot.hidden = !packages;
+  if (ask) {
+    ask.hidden = packages;
+    var label = ask.querySelector("[data-kind]");
+    if (label) label.textContent = name === "ski" ? "סקי" : "טיסות";
+  }
+}
+
+function sendCategory() {
+  var kind = document.querySelector("#cat-ask [data-kind]");
+  var name = kind ? kind.textContent : "הצעה";
+  window.open(waLink("היי SASON TRAVEL, אשמח להצעה ל" + name + "."), "_blank", "noopener");
+}
+
 renderDeals();
 renderDestinations();
 watchReveal(document);
 resetForm();
+var qFrom = document.getElementById("q-from");
+var qTo = document.getElementById("q-to");
+if (qFrom && qTo) {
+  var today = todayInIsrael();
+  qFrom.min = today;
+  qTo.min = today;
+  qFrom.addEventListener("input", function () {
+    qTo.min = qFrom.value || todayInIsrael();
+    if (qTo.value && qFrom.value && qTo.value < qFrom.value) qTo.value = "";
+  });
+}
+var topnav = document.getElementById("topnav");
+function stickHeader() {
+  if (topnav) topnav.classList.toggle("is-stuck", window.scrollY > 8);
+}
+window.addEventListener("scroll", stickHeader, { passive: true });
+stickHeader();
 
 if (typeof emailjs !== "undefined") emailjs.init("dX1N7qdSYPAGsmx9i");
 }
