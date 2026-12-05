@@ -212,6 +212,23 @@ function goWhatsApp(url) {
    In-app browsers (Instagram, TikTok, Facebook) leave the page when they open
    WhatsApp, so there the email gets a short head start first, and WhatsApp
    opens whether or not the email went through. */
+/* Google Analytics events. Never send names, phones or emails here. */
+function track(name, params) {
+  try {
+    if (typeof gtag === "function") gtag("event", name, params || {});
+  } catch (err) {}
+}
+
+function clickPlace(el) {
+  if (el.closest(".wfab")) return "floating_button";
+  if (el.closest(".site-header")) return "header";
+  if (el.closest(".deal-card")) return "deal_card";
+  if (el.closest(".dov")) return "destination";
+  if (el.closest(".search-bar, .form-panel")) return "form";
+  if (el.closest(".site-footer")) return "footer";
+  return "page";
+}
+
 function deliverQuote(fields, url, show) {
   var emailDone = sendQuoteEmail(fields).then(function () { return true; }, function () { return false; });
   if (!isInAppBrowser()) {
@@ -850,6 +867,7 @@ function submitLead() {
   var url = waLink(text);
   clearError();
   quoteBusy = true;
+  track("generate_lead", { form_type: "full", trip_type: fd.trip || "", destination: fd.dest || "" });
   deliverQuote({ name: name, phone: phone, email: email, message: text }, url, function (state) {
     showLeadResult(state, url);
   }).then(function () {
@@ -905,7 +923,20 @@ document.getElementById("deals-grid").addEventListener("click", function (event)
   var link = event.target.closest("[data-quote]");
   if (!link) return;
   prefillFromDeal(link.getAttribute("data-quote"));
+  track("deal_quote_click", { deal_id: link.getAttribute("data-quote") });
 });
+
+document.addEventListener("click", function (event) {
+  var link = event.target.closest && event.target.closest("a[href]");
+  if (!link) return;
+  var href = link.getAttribute("href") || "";
+  var card = link.closest(".deal-card");
+  var params = { link_location: clickPlace(link) };
+  if (card) params.deal_id = card.id.replace(/^deal-/, "");
+  if (href.indexOf("https://wa.me/") === 0) track("whatsapp_click", params);
+  else if (href.indexOf("tel:") === 0) track("phone_click", params);
+  else if (href === "#quick-request") track("quote_button_click", params);
+}, true);
 
 var fullQuoteLink = document.getElementById("q-full");
 if (fullQuoteLink) fullQuoteLink.addEventListener("click", copyQuickToFull);
@@ -1012,6 +1043,7 @@ function sendQuick(event) {
   var url = waLink(text);
   quoteBusy = true;
   if (button) button.disabled = true;
+  track("generate_lead", { form_type: "quick", destination: dest });
   deliverQuote({ name: name, phone: phone, email: "", message: text }, url, function (state) {
     fillQuoteStatus(status, state, url);
   }).then(function () {
