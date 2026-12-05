@@ -1203,7 +1203,4 @@ window.addEventListener("load", loadHeroSlides);
 window.addEventListener("scroll", clearFab, { passive: true });
 window.addEventListener("resize", clearFab);
 clearFab();
-
-var fab = document.querySelector(".wfab");
-if (fab) armWhatsAppLink(fab, fab.href);
 }
