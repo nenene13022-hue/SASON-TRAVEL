@@ -14,7 +14,10 @@ var WEBP_READY = {
   "images/destinations/sofia.jpg": true,
   "images/destinations/tbilisi.jpg": true,
   "images/destinations/thailand.jpg": true,
-  "images/destinations/usa.jpg": true
+  "images/destinations/usa.jpg": true,
+  "images/destinations/prague.jpg": true,
+  "images/destinations/vienna.jpg": true,
+  "images/destinations/batumi.jpg": true
 };
 var cur = 0;
 var TOT = 7;
@@ -69,7 +72,6 @@ function waLink(text) {
 var EMAILJS_SERVICE = "service_fz9q48h";
 var EMAILJS_TEMPLATE = "template_cz6mcqi";
 var EMAILJS_KEY = "dX1N7qdSYPAGsmx9i";
-var OWNER_EMAIL = "nenene13022@gmail.com";
 var EMAIL_ENDPOINT = "https://api.emailjs.com/api/v1.0/email/send";
 var EMAIL_TIMEOUT_MS = 6000;
 var quoteBusy = false;
@@ -115,7 +117,6 @@ function buildTemplateParams(fields) {
     email: email,
     from_email: email,
     reply_to: email,
-    to_email: OWNER_EMAIL,
     time: quoteTime(),
     message: fields.message || "",
     subject: "בקשת הצעה — " + (name || "לקוח מהאתר")
@@ -182,40 +183,15 @@ function sendViaRest(params) {
   }
 }
 
-function sendViaSdk(params) {
-  return new Promise(function (resolve, reject) {
-    if (typeof emailjs === "undefined" || !emailjs.send) {
-      reject(new Error("sdk-missing"));
-      return;
-    }
-    try {
-      if (emailjs.init) emailjs.init(EMAILJS_KEY);
-    } catch (err) {}
-    var result;
-    try {
-      result = emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, params);
-    } catch (err) {
-      reject(err);
-      return;
-    }
-    if (result && result.then) result.then(resolve, reject);
-    else resolve(result);
-  });
-}
-
 function sendQuoteEmail(fields) {
-  var params = buildTemplateParams(fields);
-  if (typeof fetch !== "function") return waitAtMost(sendViaSdk(params), EMAIL_TIMEOUT_MS);
-  return waitAtMost(sendViaRest(params), EMAIL_TIMEOUT_MS).catch(function (err) {
-    if (err && (err.status || err.code === "timeout")) throw err;
-    return waitAtMost(sendViaSdk(params), EMAIL_TIMEOUT_MS);
-  });
+  if (typeof fetch !== "function") return Promise.reject(new Error("no-fetch"));
+  return waitAtMost(sendViaRest(buildTemplateParams(fields)), EMAIL_TIMEOUT_MS);
 }
 
 function goWhatsApp(url) {
   if (isInAppBrowser()) {
     window.location.href = url;
-    return;
+    return true;
   }
   var popup = null;
   try {
@@ -226,13 +202,33 @@ function goWhatsApp(url) {
   if (popup) {
     try { popup.opener = null; } catch (err2) {}
   }
+  return !!popup;
 }
 
-function openWhatsAppAfterEmail(ok, url) {
-  if (!ok) return;
-  window.setTimeout(function () {
+/* WhatsApp is the channel that always delivers, so it opens first, inside the
+   click itself: browsers (Safari above all) block window.open once the click
+   has waited on a network request. The email copy goes out in the background
+   with keepalive, so it finishes even if the visitor leaves for WhatsApp.
+   In-app browsers (Instagram, TikTok, Facebook) leave the page when they open
+   WhatsApp, so there the email gets a short head start first, and WhatsApp
+   opens whether or not the email went through. */
+function deliverQuote(fields, url, show) {
+  var emailDone = sendQuoteEmail(fields).then(function () { return true; }, function () { return false; });
+  if (!isInAppBrowser()) {
+    show(goWhatsApp(url) ? "opened" : "blocked");
+    return emailDone;
+  }
+  show("leaving");
+  return emailDone.then(function (ok) {
     goWhatsApp(url);
-  }, isInAppBrowser() ? 650 : 0);
+    return ok;
+  });
+}
+
+function quoteText(state) {
+  if (state === "opened") return "נפתחה הודעת וואטסאפ עם הפרטים. לחצו שם על שליחה כדי שהבקשה תגיע אלינו. לא נפתח? לחצו על הכפתור.";
+  if (state === "leaving") return "מעבירים אתכם לוואטסאפ עם הפרטים. לחצו שם על שליחה. לא עבר? לחצו על הכפתור.";
+  return "עוד צעד אחד: לחצו על הכפתור ושלחו את ההודעה בוואטסאפ.";
 }
 
 function armWhatsAppLink(link, url) {
@@ -247,14 +243,12 @@ function armWhatsAppLink(link, url) {
   }
 }
 
-function fillQuoteStatus(box, ok, url) {
+function fillQuoteStatus(box, state, url) {
   if (!box) return;
   while (box.firstChild) box.removeChild(box.firstChild);
   var text = document.createElement("p");
-  text.className = ok ? "q-ok" : "q-bad";
-  text.textContent = ok
-    ? "הבקשה נשלחה. נחזור אליכם בהקדם. אם וואטסאפ לא נפתח, לחצו על הכפתור."
-    : "לא הצלחנו לשלוח את המייל. לחצו על וואטסאפ כדי שהבקשה תגיע.";
+  text.className = "q-ok";
+  text.textContent = quoteText(state);
   var link = document.createElement("a");
   link.className = "btn btn-hot q-wa";
   link.textContent = "שליחה בוואטסאפ";
@@ -813,25 +807,16 @@ function leadMessage(name, phone, note, email) {
   ].join("\n");
 }
 
-function showLeadResult(ok, url) {
+function showLeadResult(state, url) {
   var title = document.getElementById("suc-title");
   var body = document.getElementById("suc-text");
-  if (title) title.textContent = ok ? "הבקשה נשלחה" : "המייל לא נשלח";
-  if (body) {
-    body.textContent = ok
-      ? "קיבלנו את הפרטים במייל ונחזור אליכם. אם וואטסאפ לא נפתח, לחצו על הכפתור."
-      : "לא הצלחנו לשלוח את המייל מהדפדפן הזה. לחצו על וואטסאפ כדי שהבקשה תגיע אלינו.";
-  }
+  if (title) title.textContent = state === "blocked" ? "עוד צעד אחד" : "ההודעה מוכנה בוואטסאפ";
+  if (body) body.textContent = quoteText(state);
   armWhatsAppLink(document.getElementById("cwa"), url);
   document.getElementById("mbo").style.display = "none";
   document.getElementById("mft").style.display = "none";
   document.querySelector("#modal .mh").style.display = "none";
   document.getElementById("suc").classList.add("show");
-  var next = document.getElementById("bn");
-  if (next) {
-    next.disabled = false;
-    next.textContent = "שליחת הבקשה";
-  }
 }
 
 function submitLead() {
@@ -863,20 +848,12 @@ function submitLead() {
   var note = document.getElementById("fno").value.trim();
   var text = leadMessage(name, phone, note, email);
   var url = waLink(text);
-  var next = document.getElementById("bn");
-  quoteBusy = true;
-  if (next) {
-    next.disabled = true;
-    next.textContent = "שולחים…";
-  }
   clearError();
-  sendQuoteEmail({ name: name, phone: phone, email: email, message: text }).then(function () {
+  quoteBusy = true;
+  deliverQuote({ name: name, phone: phone, email: email, message: text }, url, function (state) {
+    showLeadResult(state, url);
+  }).then(function () {
     quoteBusy = false;
-    showLeadResult(true, url);
-    openWhatsAppAfterEmail(true, url);
-  }, function () {
-    quoteBusy = false;
-    showLeadResult(false, url);
   });
 }
 
@@ -995,7 +972,6 @@ function quickMessage(fields) {
     "",
     "שם: " + fields.name,
     "טלפון: " + fields.phone,
-    "אימייל: לא צוין",
     "יעד: " + fields.dest,
     "תאריך יציאה: " + formatDmyOrBlank(fields.from),
     "תאריך חזרה: " + formatDmyOrBlank(fields.to),
@@ -1031,33 +1007,16 @@ function sendQuick(event) {
   if (!phone) return fail("כתבו טלפון", phoneEl);
   if (!isIsraeliPhone(phone)) return fail("נא להזין מספר טלפון ישראלי תקין (לדוגמה 05X-XXXXXXX)", phoneEl);
   if (err) err.textContent = "";
-  var fields = { name: name, phone: phone, email: "", dest: dest, from: from, to: to, people: people };
+  var fields = { name: name, phone: phone, dest: dest, from: from, to: to, people: people };
   var text = quickMessage(fields);
   var url = waLink(text);
   quoteBusy = true;
-  if (button) {
-    button.disabled = true;
-    button.textContent = "שולחים…";
-  }
-  if (status) {
-    status.hidden = false;
-    status.textContent = "שולחים את הבקשה…";
-  }
-  sendQuoteEmail({ name: name, phone: phone, email: "", message: text }).then(function () {
+  if (button) button.disabled = true;
+  deliverQuote({ name: name, phone: phone, email: "", message: text }, url, function (state) {
+    fillQuoteStatus(status, state, url);
+  }).then(function () {
     quoteBusy = false;
-    if (button) {
-      button.disabled = false;
-      button.textContent = "שלחו לי הצעה";
-    }
-    fillQuoteStatus(status, true, url);
-    openWhatsAppAfterEmail(true, url);
-  }, function () {
-    quoteBusy = false;
-    if (button) {
-      button.disabled = false;
-      button.textContent = "שלחו לי הצעה";
-    }
-    fillQuoteStatus(status, false, url);
+    if (button) button.disabled = false;
   });
   return false;
 }
@@ -1244,10 +1203,4 @@ window.addEventListener("load", loadHeroSlides);
 window.addEventListener("scroll", clearFab, { passive: true });
 window.addEventListener("resize", clearFab);
 clearFab();
-
-function initEmailJs() {
-  if (typeof emailjs !== "undefined" && emailjs.init) emailjs.init("dX1N7qdSYPAGsmx9i");
-}
-if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initEmailJs);
-else initEmailJs();
 }

@@ -121,6 +121,7 @@
       <img alt="" data-src="images/destinations/rome.jpg" decoding="async">
     </picture>
     <picture>
+      <source data-srcset="images/destinations/prague.webp" type="image/webp">
       <img alt="" data-src="images/destinations/prague.jpg" decoding="async">
     </picture>
     <picture>
@@ -137,7 +138,7 @@
   <form class="search-bar wrap" id="quick-request" onsubmit="return sendQuick(event)">
     <div class="q-head">
       <h2>בקשת הצעה מהירה</h2>
-      <p>הפרטים נשלחים אלינו במייל, וגם נפתחת הודעת וואטסאפ.</p>
+      <p>נפתחת הודעת וואטסאפ עם הפרטים, ועותק מגיע אלינו במייל. בשליחה אתם מאשרים את <a href="privacy.html" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות</a>.</p>
     </div>
     <label class="q-dest">יעד
       <input id="q-dest" type="text" name="dest" placeholder="אתונה, פראג, בודפשט" autocomplete="off">
@@ -219,7 +220,7 @@
         <li><a href="https://wa.me/972545412040" target="_blank" rel="noopener noreferrer">וואטסאפ</a></li>
         <li><a href="https://www.instagram.com/sason_travel" target="_blank" rel="noopener noreferrer">עקבו אחרי הדילים והיעדים באינסטגרם</a></li>
       </ul>
-      <p class="contact-meta">מלאו את הטופס. הבקשה נשלחת אלינו במייל, ואז נפתחת הודעת וואטסאפ עם כל מה שמילאתם.</p>
+      <p class="contact-meta">מלאו את הטופס. בסוף נפתחת הודעת וואטסאפ עם כל מה שמילאתם, ועותק מגיע אלינו במייל.</p>
     </div>
     <div class="form-panel" id="modal">
       <div class="mb">
@@ -347,7 +348,7 @@
         </div>
         <div class="suc" id="suc">
           <h3 id="suc-title">הבקשה נשלחה</h3>
-          <p id="suc-text">קיבלנו את הפרטים במייל ונחזור אליכם. אם וואטסאפ לא נפתח, לחצו על הכפתור.</p>
+          <p id="suc-text">נפתחה הודעת וואטסאפ עם הפרטים. לחצו שם על שליחה כדי שהבקשה תגיע אלינו. לא נפתח? לחצו על הכפתור.</p>
           <div class="suc-actions">
             <a class="btn swa2" id="cwa" href="https://wa.me/972545412040"><svg width="16" height="16" aria-hidden="true"><use href="#i-wa"></use></svg> שליחה בוואטסאפ</a>
             <a class="stel" href="tel:+972545412040">054-541-2040</a>
@@ -483,7 +484,6 @@
 
 <a class="wfab" href="#quick-request" aria-label="בקשת הצעה"><svg width="27" height="27" aria-hidden="true"><use href="#i-wa"></use></svg><span>בקשת הצעה</span></a>
 <div class="dov" id="dov" role="dialog" aria-modal="true" aria-label="פרטי יעד"><div class="dp3" id="dpc"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 <script src="js/deals.js"></script>
 <script src="js/destinations.js"></script>
 <script src="js/main.js"></script>
