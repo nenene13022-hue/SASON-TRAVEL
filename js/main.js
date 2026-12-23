@@ -291,8 +291,21 @@ function formatDmy(iso) {
 }
 
 function formatDmyOrBlank(iso) {
-  return formatDmy(iso) || "לא צוין";
+  var dmy = formatDmy(iso);
+  if (!dmy) return "לא צוין";
+  var p = iso.split("-").map(Number);
+  var day = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+  return "יום " + day + ", " + dmy;
 }
+
+function nightsLine(from, to) {
+  if (!formatDmy(from) || !formatDmy(to)) return [];
+  var n = daysUntil(to, from);
+  return n > 0 ? ["לילות: " + n] : [];
+}
+
+var quickDates = null;
+var fullDates = null;
 
 function isIsraeliPhone(value) {
   var digits = String(value || "").trim().replace(/[\s\-()]/g, "");
@@ -697,6 +710,7 @@ function resetForm() {
   to.min = today;
   from.value = "";
   to.value = "";
+  if (fullDates) fullDates.clear();
   document.getElementById("fn").value = "";
   document.getElementById("fp").value = "";
   var emailField = document.getElementById("fe");
@@ -771,17 +785,13 @@ function nextStep() {
   if (cur === 3) {
     var from = document.getElementById("df");
     var to = document.getElementById("dt");
-    var hasDates = from.value && to.value;
-    if (hasDates && to.value < from.value) {
-      showError("תאריך החזרה צריך להיות אחרי תאריך היציאה", to);
+    var trigger = document.getElementById("f-dates");
+    if (!from.value && !fd.when) {
+      showError("נא לבחור מתי, או לבחור תאריכים בלוח", trigger);
       return;
     }
-    if (!hasDates && !fd.when) {
-      showError("נא לבחור מתי או למלא תאריכים");
-      return;
-    }
-    if (!hasDates && !fd.nights) {
-      showError("נא לבחור כמה לילות");
+    if (!to.value && !fd.nights) {
+      showError(from.value ? "נא לבחור תאריך חזרה בלוח, או כמה לילות" : "נא לבחור כמה לילות");
       return;
     }
     fd.dateFrom = from.value;
@@ -815,7 +825,7 @@ function leadMessage(name, phone, note, email) {
     "מתי: " + blank(fd.when),
     "תאריך יציאה: " + formatDmyOrBlank(fd.dateFrom),
     "תאריך חזרה: " + formatDmyOrBlank(fd.dateTo),
-    "לילות: " + blank(fd.nights),
+    nightsLine(fd.dateFrom, fd.dateTo)[0] || "לילות: " + blank(fd.nights),
     "תקציב לאדם: " + blank(fd.budget),
     "כבודה: " + (fd.lug.length ? fd.lug.join(", ") : "לא צוין"),
     "העדפות: " + (fd.vibes.length ? fd.vibes.join(", ") : "לא צוין"),
@@ -969,34 +979,6 @@ window.addEventListener("resize", function () {
   if (window.innerWidth > 959) setMenu(false);
 });
 
-function hebrewDate(iso) {
-  if (!iso || iso.length < 10) return "";
-  return iso.slice(8, 10) + "/" + iso.slice(5, 7) + "/" + iso.slice(0, 4);
-}
-
-function showHebrewDate(input) {
-  var iso = input.dataset.iso || "";
-  input.type = "text";
-  input.value = hebrewDate(iso);
-}
-
-function armHebrewDate(input, minFor) {
-  input.addEventListener("focus", function () {
-    var iso = input.dataset.iso || "";
-    input.type = "date";
-    input.lang = "he";
-    input.min = minFor();
-    input.value = iso;
-  });
-  input.addEventListener("change", function () {
-    if (input.type === "date") input.dataset.iso = input.value || "";
-  });
-  input.addEventListener("blur", function () {
-    if (input.type === "date") input.dataset.iso = input.value || "";
-    showHebrewDate(input);
-  });
-}
-
 function quickMessage(fields) {
   return [
     "היי SASON TRAVEL, אשמח להצעה מהירה.",
@@ -1005,9 +987,10 @@ function quickMessage(fields) {
     "טלפון: " + fields.phone,
     "יעד: " + fields.dest,
     "תאריך יציאה: " + formatDmyOrBlank(fields.from),
-    "תאריך חזרה: " + formatDmyOrBlank(fields.to),
+    "תאריך חזרה: " + formatDmyOrBlank(fields.to)
+  ].concat(nightsLine(fields.from, fields.to), [
     "נוסעים: " + (fields.people || "לא צוין")
-  ].join("\n");
+  ]).join("\n");
 }
 
 function sendQuick(event) {
@@ -1019,8 +1002,8 @@ function sendQuick(event) {
   var nameEl = document.getElementById("q-name");
   var phoneEl = document.getElementById("q-phone");
   var dest = destEl.value.trim();
-  var from = fromEl.dataset.iso || "";
-  var to = toEl.dataset.iso || "";
+  var from = fromEl.value || "";
+  var to = toEl.value || "";
   var name = nameEl ? nameEl.value.trim() : "";
   var phone = phoneEl ? phoneEl.value.trim() : "";
   var people = document.getElementById("q-people").value;
@@ -1033,7 +1016,6 @@ function sendQuick(event) {
     return false;
   }
   if (!dest) return fail("כתבו יעד", destEl);
-  if (from && to && to < from) return fail("תאריך החזרה צריך להיות אחרי היציאה", toEl);
   if (!name) return fail("כתבו שם", nameEl);
   if (!phone) return fail("כתבו טלפון", phoneEl);
   if (!isIsraeliPhone(phone)) return fail("נא להזין מספר טלפון ישראלי תקין (לדוגמה 05X-XXXXXXX)", phoneEl);
@@ -1061,8 +1043,8 @@ function copyQuickToFull() {
   var phoneEl = document.getElementById("q-phone");
   var peopleEl = document.getElementById("q-people");
   var dest = destEl && destEl.value.trim();
-  var from = (fromEl && fromEl.dataset.iso) || "";
-  var to = (toEl && toEl.dataset.iso) || "";
+  var from = (fromEl && fromEl.value) || "";
+  var to = (toEl && toEl.value) || "";
   if (dest) {
     fd.dest = dest;
     var destFree = document.getElementById("dest-free");
@@ -1070,13 +1052,8 @@ function copyQuickToFull() {
   }
   if (from) {
     fd.dateFrom = from;
-    var df = document.getElementById("df");
-    if (df) df.value = from;
-  }
-  if (to) {
     fd.dateTo = to;
-    var dt = document.getElementById("dt");
-    if (dt) dt.value = to;
+    if (fullDates) fullDates.set(from, to);
   }
   if (peopleEl && peopleEl.value) {
     fd.people = parseInt(peopleEl.value, 10) || fd.people;
@@ -1107,26 +1084,8 @@ function prefillFromDeal(id) {
   if (destFree) destFree.value = deal.title;
   var qdest = document.getElementById("q-dest");
   if (qdest) qdest.value = deal.title;
-  var from = document.getElementById("df");
-  var to = document.getElementById("dt");
-  if (from && deal.start) {
-    from.value = deal.start;
-    from.min = todayInIsrael();
-  }
-  if (to && deal.end) {
-    to.value = deal.end;
-    if (deal.start) to.min = deal.start;
-  }
-  var qFrom = document.getElementById("q-from");
-  var qTo = document.getElementById("q-to");
-  if (qFrom && deal.start) {
-    qFrom.dataset.iso = deal.start;
-    showHebrewDate(qFrom);
-  }
-  if (qTo && deal.end) {
-    qTo.dataset.iso = deal.end;
-    showHebrewDate(qTo);
-  }
+  if (fullDates) fullDates.set(deal.start || "", deal.end || "");
+  if (quickDates) quickDates.set(deal.start || "", deal.end || "");
   var note = document.getElementById("fno");
   var line = "מעוניין בדיל: " + deal.title + (deal.when ? " (" + deal.when + ")" : "");
   if (note && !note.value.trim()) note.value = line;
@@ -1170,17 +1129,29 @@ renderDeals();
 renderDestinations();
 watchReveal(document);
 resetForm();
-var qFrom = document.getElementById("q-from");
-var qTo = document.getElementById("q-to");
-if (qFrom && qTo) {
-  armHebrewDate(qFrom, function () { return todayInIsrael(); });
-  armHebrewDate(qTo, function () { return qFrom.dataset.iso || todayInIsrael(); });
-  qFrom.addEventListener("change", function () {
-    if (qTo.dataset.iso && qFrom.dataset.iso && qTo.dataset.iso < qFrom.dataset.iso) {
-      qTo.dataset.iso = "";
-      showHebrewDate(qTo);
-    }
-  });
+if (typeof DatePicker !== "undefined") {
+  var qTrigger = document.getElementById("q-dates");
+  if (qTrigger) {
+    quickDates = DatePicker.attach({
+      trigger: qTrigger,
+      fromInput: document.getElementById("q-from"),
+      toInput: document.getElementById("q-to"),
+      noteEl: document.getElementById("q-dates-note"),
+      placeholder: "בחרו יציאה וחזרה",
+      name: "תאריכי נסיעה"
+    });
+  }
+  var fTrigger = document.getElementById("f-dates");
+  if (fTrigger) {
+    fullDates = DatePicker.attach({
+      trigger: fTrigger,
+      fromInput: document.getElementById("df"),
+      toInput: document.getElementById("dt"),
+      noteEl: document.getElementById("f-dates-note"),
+      placeholder: "בחרו יציאה וחזרה",
+      name: "תאריכי נסיעה"
+    });
+  }
 }
 var topnav = document.getElementById("topnav");
 function stickHeader() {
