@@ -66,6 +66,70 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
   }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "האם המחיר כולל טיסה ומלון?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "החבילות כוללות טיסה ומלון, אלא אם נכתב אחרת בהצעה. לפני שסוגרים תקבלו פירוט של מה כלול."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "האם ניתן לבטל?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "מדיניות הביטול תלויה בחבילה. חלק מהדילים מציעים ביטול חינם על המלון. הטיסות בדרך כלל אינן ניתנות לביטול."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "כמה זמן לוקח לקבל הצעת מחיר?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "בדרך כלל תוך שעות ספורות. כתבו בוואטסאפ ונחזור אליכם."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "האם אתם מתאימים לטיולים עם ילדים?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "כן. מרכיבים חבילות משפחה עם ילדים, כולל גילאים ומלון שמתאים."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "איך שולחים בקשה להצעה?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "ממלאים יעד, תאריכים ומספר נוסעים בטופס המהיר בראש העמוד, ונפתחת הודעת וואטסאפ מוכנה עם כל הפרטים. אפשר גם להתקשר ל־054-541-2040 או לכתוב ישר בוואטסאפ."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "לאילו יעדים אפשר להזמין?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "מרכיבים טיסה ומלון לפי בקשה, גם ליעדים שלא מופיעים באתר. באתר יש מידע על יעדים כמו אתונה, בודפשט, פראג, רומא, ברצלונה, דובאי ותאילנד."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "איך מתבצע התשלום?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "אפשר לשלם בהעברה בנקאית, בכרטיס אשראי, או במזומן בהתאם לחוק צמצום השימוש במזומן. התשלום מתבצע אחרי אישור הפרטים."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main">לתוכן</a>
@@ -93,7 +157,6 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
       <li><a href="#deals">דילים</a></li>
       <li><a href="#gallery">יעדים</a></li>
       <li><a href="#how">איך זה עובד</a></li>
-      <li><a href="#payment">תשלום</a></li>
       <li><a href="#faq">שאלות</a></li>
       <li><a href="#contact">צור קשר</a></li>
       <li class="menu-social">
@@ -150,12 +213,13 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
     <label class="q-dest">יעד
       <input id="q-dest" type="text" name="dest" placeholder="אתונה, פראג, בודפשט" autocomplete="off">
     </label>
-    <label class="q-from">יציאה
-      <input id="q-from" class="he-date" type="text" name="from" lang="he" placeholder="תאריך יציאה" inputmode="none" autocomplete="off">
-    </label>
-    <label class="q-to">חזרה
-      <input id="q-to" class="he-date" type="text" name="to" lang="he" placeholder="תאריך חזרה" inputmode="none" autocomplete="off">
-    </label>
+    <div class="q-dates dp-field">
+      <span class="dp-label" id="q-dates-label">תאריכים</span>
+      <button class="dp-trigger" id="q-dates" type="button" aria-describedby="q-dates-label"><svg width="18" height="18" aria-hidden="true"><use href="#i-cal"></use></svg><span class="dp-value">בחרו יציאה וחזרה</span></button>
+      <input id="q-from" type="hidden" name="from">
+      <input id="q-to" type="hidden" name="to">
+      <p class="dp-note" id="q-dates-note" role="status" hidden></p>
+    </div>
     <label class="q-name">שם
       <input id="q-name" type="text" name="name" placeholder="ישראל ישראלי" autocomplete="name">
     </label>
@@ -165,10 +229,10 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
     <label class="q-people">נוסעים
       <input id="q-people" type="number" name="people" min="1" max="30" value="2" inputmode="numeric">
     </label>
-    <button class="btn btn-hot q-submit" id="q-submit" type="submit">שלחו לי הצעה</button>
+    <button class="btn btn-hot q-submit" id="q-submit" type="submit"><svg width="18" height="18" aria-hidden="true"><use href="#i-wa"></use></svg>קבלו הצעה בוואטסאפ</button>
     <p class="q-err" id="q-err" role="alert"></p>
     <div class="q-status" id="q-status" role="status" hidden></div>
-    <p class="q-more"><a href="#contact" id="q-full">לטופס המלא</a></p>
+    <p class="q-more"><span>בדרך כלל עונים תוך שעות ספורות.</span> <a href="#contact" id="q-full">לטופס המפורט</a></p>
   </form>
 </section>
 
@@ -287,10 +351,13 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
               <button class="op" type="button" aria-pressed="false" onclick="pickOne(this,'when','חצי שנה')">חצי שנה</button>
               <button class="op" type="button" aria-pressed="false" onclick="pickOne(this,'when','גמיש')">גמיש</button>
             </div>
-            <label class="fl3" for="df">תאריך יציאה</label>
-            <input class="fin" type="date" id="df">
-            <label class="fl3" for="dt">תאריך חזרה</label>
-            <input class="fin" type="date" id="dt">
+            <div class="dp-field dp-field-full">
+              <span class="fl3" id="f-dates-label">או תאריכים מדויקים</span>
+              <button class="dp-trigger fin" id="f-dates" type="button" aria-describedby="f-dates-label"><svg width="18" height="18" aria-hidden="true"><use href="#i-cal"></use></svg><span class="dp-value">בחרו יציאה וחזרה</span></button>
+              <input id="df" type="hidden">
+              <input id="dt" type="hidden">
+              <p class="dp-note" id="f-dates-note" role="status" hidden></p>
+            </div>
             <p class="fql" style="margin-top:0.9rem">כמה לילות? <small>(אם לא מילאתם תאריכים)</small></p>
             <div class="og">
               <button class="op" type="button" aria-pressed="false" onclick="pickOne(this,'nights','סופ״ש')">סוף שבוע</button>
@@ -380,6 +447,12 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
         <span id="dest-arrow" aria-hidden="true">↓</span>
       </button>
     </div>
+    <nav class="guide-links" aria-label="מדריכים לפי סוג חופשה">
+      <p>לפי סוג חופשה:</p>
+      <a href="honeymoon.html">ירח דבש</a>
+      <a href="family-vacation.html">חופשה משפחתית</a>
+      <a href="europe-weekend.html">סופ״ש באירופה</a>
+    </nav>
   </div>
 </section>
 
@@ -390,36 +463,27 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
       <p class="lede">שלושה צעדים, מההודעה עד הטיסה.</p>
     </header>
     <ol class="steps">
-      <li class="step"><span class="step-num">1</span><h3>כותבים יעד ותאריכים</h3><p>בסרגל למעלה, או בטופס, או ישר בוואטסאפ.</p></li>
-      <li class="step"><span class="step-num">2</span><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול.</p></li>
-      <li class="step"><span class="step-num">3</span><h3>משלמים וטסים</h3><p>אחרי האישור, באחת מדרכי התשלום, עם מענה לפני הטיול ובמהלכו.</p></li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <div><h3>כותבים יעד ותאריכים</h3><p>בטופס המהיר למעלה, בטופס המפורט, או ישר בוואטסאפ.</p></div>
+      </li>
+      <li class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <div><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול, בדרך כלל תוך שעות ספורות.</p></div>
+      </li>
+      <li class="step" id="payment">
+        <span class="step-num" aria-hidden="true">3</span>
+        <div>
+          <h3>משלמים וטסים</h3>
+          <p>התשלום רק אחרי שאישרתם את הפרטים. יש מענה לפני הטיול ובמהלכו.</p>
+          <ul class="pay-chips" aria-label="דרכי תשלום">
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#i-bank"></use></svg>העברה בנקאית</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#i-card"></use></svg>כרטיס אשראי</li>
+            <li><svg width="18" height="18" aria-hidden="true"><use href="#i-cash"></use></svg>מזומן, לפי חוק צמצום השימוש במזומן</li>
+          </ul>
+        </div>
+      </li>
     </ol>
-  </div>
-</section>
-
-<section class="section rise" id="payment">
-  <div class="wrap">
-    <header class="sec-head">
-      <h2>תשלום</h2>
-      <p class="lede">אחרי אישור הפרטים.</p>
-    </header>
-    <ul class="pay-list">
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-bank"></use></svg>
-        <h3>העברה בנקאית</h3>
-        <p>פרטי ההעברה נמסרים עם סגירת ההזמנה.</p>
-      </li>
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-cash"></use></svg>
-        <h3>מזומן</h3>
-        <p>בהתאם לחוק צמצום השימוש במזומן.</p>
-      </li>
-      <li>
-        <svg width="28" height="28" aria-hidden="true"><use href="#i-card"></use></svg>
-        <h3>כרטיס אשראי</h3>
-        <p>אפשר לשלם גם בכרטיס אשראי, בתיאום.</p>
-      </li>
-    </ul>
   </div>
 </section>
 
@@ -434,6 +498,8 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
       <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם ניתן לבטל?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">מדיניות הביטול תלויה בחבילה. חלק מהדילים מציעים ביטול חינם על המלון. הטיסות בדרך כלל אינן ניתנות לביטול.</div></div>
       <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>כמה זמן לוקח לקבל הצעת מחיר?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">בדרך כלל תוך שעות ספורות. כתבו בוואטסאפ ונחזור אליכם.</div></div>
       <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>האם אתם מתאימים לטיולים עם ילדים?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">כן. מרכיבים חבילות משפחה עם ילדים, כולל גילאים ומלון שמתאים.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>איך שולחים בקשה להצעה?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">ממלאים יעד, תאריכים ומספר נוסעים בטופס המהיר בראש העמוד, ונפתחת הודעת וואטסאפ מוכנה עם כל הפרטים. אפשר גם להתקשר ל־054-541-2040 או לכתוב ישר בוואטסאפ.</div></div>
+      <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>לאילו יעדים אפשר להזמין?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">מרכיבים טיסה ומלון לפי בקשה, גם ליעדים שלא מופיעים באתר. באתר יש מידע על יעדים כמו אתונה, בודפשט, פראג, רומא, ברצלונה, דובאי ותאילנד.</div></div>
       <div class="fi"><button class="fq2" type="button" aria-expanded="false" onclick="toggleFaq(this)"><span>איך מתבצע התשלום?</span><span class="fic" aria-hidden="true">+</span></button><div class="fa">אפשר לשלם בהעברה בנקאית, בכרטיס אשראי, או במזומן בהתאם לחוק צמצום השימוש במזומן. התשלום מתבצע אחרי אישור הפרטים.</div></div>
     </div>
     <div class="faq-cta">
@@ -464,7 +530,10 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
       <a href="#contact">צור קשר</a>
     </nav>
     <div class="footer-col">
-      <p class="footer-title">יעדים</p>
+      <p class="footer-title">יעדים ומדריכים</p>
+      <a href="honeymoon.html">ירח דבש בחו״ל</a>
+      <a href="family-vacation.html">חופשה משפחתית</a>
+      <a href="europe-weekend.html">סופ״ש באירופה</a>
       <a href="#gallery" data-dest="athens">אתונה</a>
       <a href="#gallery" data-dest="budapest">בודפשט</a>
       <a href="#gallery" data-dest="prague">פראג</a>
@@ -493,6 +562,7 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
 <div class="dov" id="dov" role="dialog" aria-modal="true" aria-label="פרטי יעד"><div class="dp3" id="dpc"></div></div>
 <script src="js/deals.js"></script>
 <script src="js/destinations.js"></script>
+<script src="js/datepicker.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>
