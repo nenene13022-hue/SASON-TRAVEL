@@ -433,7 +433,7 @@ function renderDeals() {
   grid.hidden = false;
   if (note) note.hidden = false;
   syncDealJsonLd(active);
-  grid.innerHTML = active.map(function (deal) {
+  grid.innerHTML = active.map(function (deal, n) {
     var lines = (deal.lines || []).map(function (line) {
       return "<li>" + esc(line) + "</li>";
     }).join("");
@@ -442,7 +442,7 @@ function renderDeals() {
     var starRow = deal.stars
       ? '<p class="dstars">' + esc(deal.stars) + " כוכבים</p>"
       : "";
-    return '<article class="deal-card" id="deal-' + esc(deal.id) + '">' +
+    return '<article class="deal-card rv" style="--i:' + (n % 3) + '" id="deal-' + esc(deal.id) + '">' +
       '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, "lazy") +
       '<span class="deal-badge">' + esc(deal.tag) + "</span></div>" +
       '<div class="deal-body">' +
@@ -469,7 +469,7 @@ function renderDestinations() {
   var lastMain = -1;
   DESTINATIONS.forEach(function (item, i) { if (!item.more) lastMain = i; });
   grid.innerHTML = DESTINATIONS.map(function (item, i) {
-    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + (i === lastMain ? " is-last-main" : "") + '" data-id="' + esc(item.id) + '">' +
+    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + (i === lastMain ? " is-last-main" : "") + '" style="--i:' + (i % 4) + '" data-id="' + esc(item.id) + '">' +
       photoHtml(item.image, item.imageAlt, 800, 1000, "lazy") +
       '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
