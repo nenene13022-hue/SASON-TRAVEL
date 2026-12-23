@@ -433,7 +433,7 @@ function renderDeals() {
   grid.hidden = false;
   if (note) note.hidden = false;
   syncDealJsonLd(active);
-  grid.innerHTML = active.map(function (deal) {
+  grid.innerHTML = active.map(function (deal, n) {
     var lines = (deal.lines || []).map(function (line) {
       return "<li>" + esc(line) + "</li>";
     }).join("");
@@ -442,7 +442,7 @@ function renderDeals() {
     var starRow = deal.stars
       ? '<p class="dstars">' + esc(deal.stars) + " כוכבים</p>"
       : "";
-    return '<article class="deal-card" id="deal-' + esc(deal.id) + '">' +
+    return '<article class="deal-card rv" style="--i:' + (n % 3) + '" id="deal-' + esc(deal.id) + '">' +
       '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, "lazy") +
       '<span class="deal-badge">' + esc(deal.tag) + "</span></div>" +
       '<div class="deal-body">' +
@@ -454,8 +454,8 @@ function renderDeals() {
       '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
       (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · " + esc(deal.credit.license) + "</a>" : "") +
       '<div class="deal-actions">' +
-      '<a class="btn btn-hot btn-block" href="#contact" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
-      '<a class="btn btn-wa btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a>" +
+      '<a class="btn btn-hot" href="#contact" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
+      '<a class="btn btn-wa deal-wa" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ על ' + esc(deal.title) + '">' + waIcon() + "</a>" +
       "</div></div></article>";
   }).join("");
   watchReveal(grid);
@@ -466,8 +466,10 @@ function renderDestinations() {
   var toggle = document.getElementById("toggle-dest-btn");
   var hasMore = DESTINATIONS.some(function (item) { return item.more; });
   toggle.hidden = !hasMore;
-  grid.innerHTML = DESTINATIONS.map(function (item) {
-    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + '" data-id="' + esc(item.id) + '">' +
+  var lastMain = -1;
+  DESTINATIONS.forEach(function (item, i) { if (!item.more) lastMain = i; });
+  grid.innerHTML = DESTINATIONS.map(function (item, i) {
+    return '<button type="button" class="dest-card rv' + (item.more ? " is-more" : "") + (i === lastMain ? " is-last-main" : "") + '" style="--i:' + (i % 4) + '" data-id="' + esc(item.id) + '">' +
       photoHtml(item.image, item.imageAlt, 800, 1000, "lazy") +
       '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
