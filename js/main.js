@@ -15,7 +15,6 @@ var WEBP_READY = {
   "images/destinations/tbilisi.jpg": true,
   "images/destinations/thailand.jpg": true,
   "images/destinations/usa.jpg": true,
-  "images/destinations/prague.jpg": true,
   "images/destinations/vienna.jpg": true,
   "images/destinations/batumi.jpg": true
 };
@@ -359,7 +358,6 @@ function syncDealJsonLd(active) {
         "@type": "Offer",
         "price": price,
         "priceCurrency": "ILS",
-        "availability": "https://schema.org/InStock",
         "validThrough": deal.start,
         "url": SITE_ORIGIN + "#deals"
       }
