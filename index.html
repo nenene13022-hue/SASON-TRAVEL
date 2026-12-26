@@ -230,6 +230,12 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
       <input id="q-people" type="number" name="people" min="1" max="30" value="2" inputmode="numeric">
     </label>
     <button class="btn btn-hot q-submit" id="q-submit" type="submit"><svg width="18" height="18" aria-hidden="true"><use href="#i-wa"></use></svg>קבלו הצעה בוואטסאפ</button>
+    <div class="q-captcha captcha-box">
+      <div class="captcha-fit" id="q-captcha-fit">
+        <div id="recaptcha-quick" class="captcha-widget"></div>
+      </div>
+      <p class="captcha-err" id="q-captcha-err" role="alert" hidden></p>
+    </div>
     <p class="q-err" id="q-err" role="alert"></p>
     <div class="q-status" id="q-status" role="status" hidden></div>
     <p class="q-more"><span>בדרך כלל עונים תוך שעות ספורות.</span> <a href="#contact" id="q-full">לטופס המפורט</a></p>
@@ -412,6 +418,12 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
             <input class="fin" type="email" id="fe" name="email" autocomplete="email" inputmode="email" placeholder="name@email.com" dir="ltr">
             <label class="fl3" for="fno">הערות</label>
             <input class="fin" type="text" id="fno" name="note" placeholder="אלרגיות, דרישות מיוחדות">
+            <div class="captcha-box" id="full-captcha">
+              <div class="captcha-fit" id="full-captcha-fit">
+                <div id="recaptcha-full" class="captcha-widget"></div>
+              </div>
+              <p class="captcha-err" id="full-captcha-err" role="alert" hidden></p>
+            </div>
           </div>
         </div>
         <div id="ferr" role="alert"></div>
@@ -564,5 +576,7 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
 <script src="js/destinations.js"></script>
 <script src="js/datepicker.js"></script>
 <script src="js/main.js"></script>
+<script src="js/recaptcha.js"></script>
+<script src="https://www.google.com/recaptcha/api.js?onload=sasonRecaptchaOnload&amp;render=explicit&amp;hl=iw" async defer></script>
 </body>
 </html>

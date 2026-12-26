@@ -119,7 +119,8 @@ function buildTemplateParams(fields) {
     reply_to: email,
     time: quoteTime(),
     message: fields.message || "",
-    subject: "בקשת הצעה — " + (name || "לקוח מהאתר")
+    subject: "בקשת הצעה — " + (name || "לקוח מהאתר"),
+    "g-recaptcha-response": fields.recaptcha || ""
   };
 }
 
@@ -607,8 +608,17 @@ function showStep(index) {
   document.querySelector("#modal .mb").scrollTop = 0;
   var privacy = document.getElementById("privacy-note");
   if (privacy) privacy.hidden = index !== TOT - 1;
+  var fullCaptcha = document.getElementById("full-captcha");
+  if (fullCaptcha) fullCaptcha.hidden = index !== TOT - 1;
   cur = index;
   clearError();
+  if (window.SasonRecaptcha) {
+    SasonRecaptcha.clearError("full");
+    if (index === TOT - 1) {
+      SasonRecaptcha.render("full");
+      SasonRecaptcha.fit("full");
+    }
+  }
 }
 
 function markPressed(el) {
@@ -729,6 +739,10 @@ function resetForm() {
   var nextBtn = document.getElementById("bn");
   if (nextBtn) nextBtn.disabled = false;
   quoteBusy = false;
+  if (window.SasonRecaptcha) {
+    SasonRecaptcha.reset("full");
+    SasonRecaptcha.clearError("full");
+  }
   showStep(0);
 }
 
@@ -870,6 +884,11 @@ function submitLead() {
     showError("נא להזין אימייל תקין, או להשאיר את השדה ריק", emailField);
     return;
   }
+  var recaptchaToken = window.SasonRecaptcha ? SasonRecaptcha.require("full") : "";
+  if (!recaptchaToken) {
+    if (!window.SasonRecaptcha) showError("יש לסמן \"אני לא רובוט\" לפני השליחה");
+    return;
+  }
   fd.dateFrom = document.getElementById("df").value;
   fd.dateTo = document.getElementById("dt").value;
   var note = document.getElementById("fno").value.trim();
@@ -878,11 +897,12 @@ function submitLead() {
   clearError();
   quoteBusy = true;
   track("generate_lead", { form_type: "full", trip_type: fd.trip || "", destination: fd.dest || "" });
-  deliverQuote({ name: name, phone: phone, email: email, message: text }, url, function (state) {
+  deliverQuote({ name: name, phone: phone, email: email, message: text, recaptcha: recaptchaToken }, url, function (state) {
     showLeadResult(state, url);
   }).then(function () {
     quoteBusy = false;
   });
+  if (window.SasonRecaptcha) SasonRecaptcha.reset("full");
 }
 
 if (typeof document !== "undefined") {
@@ -1019,6 +1039,18 @@ function sendQuick(event) {
   if (!name) return fail("כתבו שם", nameEl);
   if (!phone) return fail("כתבו טלפון", phoneEl);
   if (!isIsraeliPhone(phone)) return fail("נא להזין מספר טלפון ישראלי תקין (לדוגמה 05X-XXXXXXX)", phoneEl);
+  var recaptchaToken = window.SasonRecaptcha ? SasonRecaptcha.require("quick") : "";
+  if (!recaptchaToken) {
+    if (err) err.textContent = "";
+    if (!window.SasonRecaptcha) {
+      var captchaErr = document.getElementById("q-captcha-err");
+      if (captchaErr) {
+        captchaErr.textContent = "יש לסמן \"אני לא רובוט\" לפני השליחה";
+        captchaErr.hidden = false;
+      }
+    }
+    return false;
+  }
   if (err) err.textContent = "";
   var fields = { name: name, phone: phone, dest: dest, from: from, to: to, people: people };
   var text = quickMessage(fields);
@@ -1026,12 +1058,13 @@ function sendQuick(event) {
   quoteBusy = true;
   if (button) button.disabled = true;
   track("generate_lead", { form_type: "quick", destination: dest });
-  deliverQuote({ name: name, phone: phone, email: "", message: text }, url, function (state) {
+  deliverQuote({ name: name, phone: phone, email: "", message: text, recaptcha: recaptchaToken }, url, function (state) {
     fillQuoteStatus(status, state, url);
   }).then(function () {
     quoteBusy = false;
     if (button) button.disabled = false;
   });
+  if (window.SasonRecaptcha) SasonRecaptcha.reset("quick");
   return false;
 }
 
