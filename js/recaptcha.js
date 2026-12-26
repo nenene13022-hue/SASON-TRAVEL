@@ -62,6 +62,19 @@ function resetRecaptcha(formKey) {
   } catch (err) {}
 }
 
+function captchaAvailableWidth(fit) {
+  var box = fit.closest(".captcha-box") || fit.parentElement;
+  var available = box ? box.clientWidth : 0;
+  var node = box;
+  while (node && node !== document.body) {
+    if (node.clientWidth > 0) available = available ? Math.min(available, node.clientWidth) : node.clientWidth;
+    node = node.parentElement;
+  }
+  var viewport = document.documentElement.clientWidth || window.innerWidth || 0;
+  if (viewport) available = available ? Math.min(available, viewport) : viewport;
+  return available;
+}
+
 function fitRecaptcha(formKey) {
   var fit = recaptchaFitEl(formKey);
   if (!fit) return;
@@ -70,8 +83,7 @@ function fitRecaptcha(formKey) {
   inner.style.transform = "";
   inner.style.transformOrigin = "top right";
   fit.style.height = "";
-  fit.style.overflow = "";
-  var available = fit.clientWidth;
+  var available = captchaAvailableWidth(fit);
   if (!available) return;
   var needed = Math.max(RECAPTCHA_WIDGET_WIDTH, inner.scrollWidth || 0, inner.offsetWidth || 0);
   var height = inner.offsetHeight || 78;
@@ -79,7 +91,6 @@ function fitRecaptcha(formKey) {
     var scale = available / needed;
     inner.style.transform = "scale(" + scale + ")";
     fit.style.height = Math.ceil(height * scale) + "px";
-    fit.style.overflow = "hidden";
   }
 }
 
@@ -115,9 +126,7 @@ function renderRecaptcha(formKey) {
         fitRecaptcha(formKey);
       }
     });
-  } catch (err) {
-    recaptchaWidgets[formKey] = recaptchaWidgets[formKey];
-  }
+  } catch (err) {}
   fitRecaptcha(formKey);
   setTimeout(function () { fitRecaptcha(formKey); }, 300);
 }
