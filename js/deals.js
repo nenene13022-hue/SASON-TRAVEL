@@ -39,11 +39,11 @@ var DEALS = [
     price: "985 ₪",
     priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/athens.jpg",
-    imageAlt: "הפרתנון על האקרופוליס באתונה",
+    imageAlt: "גבעת ליקביטוס באתונה, עם הכנסייה הלבנה בראש הגבעה",
     credit: {
-      name: "Jebulon",
+      name: "Mustang Joe",
       license: "CC0",
-      href: "https://commons.wikimedia.org/wiki/File:Acropolis_Parthenon_Athens_Greece.jpg"
+      href: "https://commons.wikimedia.org/wiki/File:Lycabettus_Hill,_Athens,_2024.jpg"
     },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל אתונה 12/1/2027–15/1/2027, מלון 4 כוכבים"
   },
