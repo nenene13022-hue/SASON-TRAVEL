@@ -16,7 +16,10 @@ var WEBP_READY = {
   "images/destinations/thailand.jpg": true,
   "images/destinations/usa.jpg": true,
   "images/destinations/vienna.jpg": true,
-  "images/destinations/batumi.jpg": true
+  "images/destinations/batumi.jpg": true,
+  "images/destinations/surprise.jpg": true,
+  "images/destinations/hero-rome.jpg": true,
+  "images/destinations/hero-prague.jpg": true
 };
 var cur = 0;
 var TOT = 7;
@@ -471,6 +474,16 @@ function renderDestinations() {
       '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
   watchReveal(grid);
+  renderDestCredits();
+}
+
+function renderDestCredits() {
+  var box = document.getElementById("dest-credits");
+  if (!box || typeof DESTINATIONS === "undefined") return;
+  box.innerHTML = DESTINATIONS.map(function (item) {
+    if (!item.credit) return "";
+    return "<li><span class=\"dest-credit-name\">" + esc(item.name) + "</span> " + creditLine(item.credit) + "</li>";
+  }).join("");
 }
 
 function creditLine(credit) {
