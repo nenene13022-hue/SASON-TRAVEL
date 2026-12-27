@@ -15,32 +15,12 @@
    when       שורת התאריכים כפי שצריך להציג
    lines      שורות הפרטים, רק מה שנמסר
    price      מחיר להצגה
-   priceNote  הבהרה מתחת למחיר
+   priceNote  הבהרה מתחת למחיר: לאיזה הרכב חדר המחיר, ושהוא כולל מסים והיטלים
    image      נתיב לתמונה
    imageAlt   תיאור התמונה
    waText     הטקסט שייפתח בוואטסאפ
 */
 var DEALS = [
-  {
-    id: "athens-2026-12",
-    title: "אתונה, יוון",
-    tag: "Greece",
-    stars: 4,
-    start: "2026-12-28",
-    end: "2026-12-31",
-    when: "יום שני 28/12/2026 – יום חמישי 31/12/2026",
-    lines: [
-      "3 לילות",
-      "טיסות הלוך וחזור",
-      "מלון 4⭐ בלב העיר",
-      "ארוחת בוקר"
-    ],
-    price: "1,407 ₪",
-    priceNote: "לאדם בחדר זוגי",
-    image: "images/destinations/athens.jpg",
-    imageAlt: "הפרתנון על האקרופוליס באתונה",
-    waText: "היי SASON TRAVEL, אני מעוניין בדיל אתונה 28/12/2026–31/12/2026"
-  },
   {
     id: "athens-2027-01",
     title: "אתונה, יוון",
@@ -57,7 +37,7 @@ var DEALS = [
       "אופציה לארוחת בוקר מ־1,122 ₪ לאדם"
     ],
     price: "985 ₪",
-    priceNote: "לאדם",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/athens.jpg",
     imageAlt: "הפרתנון על האקרופוליס באתונה",
     waText: "היי SASON TRAVEL, אני מעוניין בדיל אתונה 12/1/2027–15/1/2027, מלון 4 כוכבים"
@@ -77,7 +57,7 @@ var DEALS = [
       "ארוחת בוקר"
     ],
     price: "1,225 ₪",
-    priceNote: "לאדם בחדר זוגי",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/budapest.jpg",
     imageAlt: "גשר השלשלאות מואר מעל הדנובה בבודפשט",
     waText: "היי SASON TRAVEL, אני מעוניין בדיל בודפשט 12/1/2027–15/1/2027, מלון 4 כוכבים"
@@ -98,9 +78,14 @@ var DEALS = [
       "חזרה במוצ״ש ב־21:30"
     ],
     price: "1,344 ₪",
-    priceNote: "לאדם בחדר זוגי",
-    image: "images/destinations/prague.jpg",
-    imageAlt: "המוזיאון הלאומי בכיכר ואצלב בפראג",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
+    image: "images/destinations/prague-charles.jpg",
+    imageAlt: "גשר קארל ומגדל הגשר הישן בפראג",
+    credit: {
+      name: "DXR",
+      license: "CC BY-SA 4.0",
+      href: "https://commons.wikimedia.org/wiki/File:North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most,_Prague_20160808_1.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל פראג 13/1/2027–16/1/2027, מלון 3 כוכבים"
   },
   {
@@ -118,7 +103,7 @@ var DEALS = [
       "ארוחת בוקר כלולה"
     ],
     price: "1,316 ₪",
-    priceNote: "לאדם (2,632 ₪ לזוג)",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים (2,632 ₪ לזוג)",
     image: "images/destinations/sofia.jpg",
     imageAlt: "קתדרלת אלכסנדר נבסקי בסופיה",
     waText: "היי SASON TRAVEL, אני מעוניין בדיל סופיה 17/1/2027–20/1/2027, מלון 5 כוכבים"
@@ -138,7 +123,7 @@ var DEALS = [
       "ארוחת בוקר"
     ],
     price: "969 ₪",
-    priceNote: "לאדם",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/larnaca.jpg",
     imageAlt: "הטיילת והמבנים ההיסטוריים בלרנקה",
     credit: {
@@ -163,9 +148,14 @@ var DEALS = [
       "ארוחת בוקר"
     ],
     price: "1,476 ₪",
-    priceNote: "לאדם בחדר זוגי",
-    image: "images/destinations/prague.jpg",
-    imageAlt: "המוזיאון הלאומי בכיכר ואצלב בפראג",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
+    image: "images/destinations/prague-charles.jpg",
+    imageAlt: "גשר קארל ומגדל הגשר הישן בפראג",
+    credit: {
+      name: "DXR",
+      license: "CC BY-SA 4.0",
+      href: "https://commons.wikimedia.org/wiki/File:North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most,_Prague_20160808_1.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל פראג 24/1/2027–27/1/2027, מלון 5 כוכבים"
   },
   {
@@ -185,7 +175,7 @@ var DEALS = [
       "ביטול חינם על המלון"
     ],
     price: "1,498 ₪",
-    priceNote: "לאדם בחדר זוגי",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/prague-charles.jpg",
     imageAlt: "גשר קארל ומגדל הגשר הישן בפראג",
     credit: {
@@ -209,7 +199,7 @@ var DEALS = [
       "מלון Leonardo Bucharest City Center, 4 כוכבים, דירוג אורחים 9.7"
     ],
     price: "1,163 ₪",
-    priceNote: "לאדם (מבוסס על זוג)",
+    priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/bucharest.jpg",
     imageAlt: "ארמון הפרלמנט ומזרקות יונירי בבוקרשט",
     waText: "היי SASON TRAVEL, אני מעוניין בדיל בוקרשט — Leonardo Bucharest City Center, 8/2/2027–11/2/2027"
