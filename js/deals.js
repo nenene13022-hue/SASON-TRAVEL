@@ -142,7 +142,7 @@ var DEALS = [
     image: "images/destinations/larnaca.jpg",
     imageAlt: "הטיילת והמבנים ההיסטוריים בלרנקה",
     credit: {
-      name: "Héctor Ochoa",
+      name: "Héctor Ochoa \"Robot8A\"",
       license: "CC BY-SA 4.0",
       href: "https://commons.wikimedia.org/wiki/File:Larnaca_Promenade_4.jpg"
     },
