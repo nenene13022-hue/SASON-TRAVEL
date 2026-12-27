@@ -141,7 +141,7 @@ var DESTINATIONS = [
     image: "images/destinations/rome.jpg",
     imageAlt: "הקולוסיאום ברומא בשעת בין ערביים",
     more: false,
-    credit: { name: "Diliff", license: "CC BY-SA 2.5", href: "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg" },
+    credit: { name: "David Iliff (Diliff)", license: "CC BY-SA 2.5", href: "https://commons.wikimedia.org/wiki/File:Colosseum_in_Rome,_Italy_-_April_2007.jpg" },
     desc: "רומא היא עיר שאפשר ללכת בה בין הקולוסיאום, הוותיקן וכיכרות עם מזרקות, ולעצור לקפה בכל רחוב. יעד קלאסי לזוגות, למשפחות ולחובבי אוכל.",
     flight: "כ-4 שעות טיסה מישראל",
     bestTime: "אפריל עד יוני וספטמבר עד אוקטובר, כשפחות חם ללכת",
