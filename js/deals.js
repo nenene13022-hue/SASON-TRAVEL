@@ -39,7 +39,12 @@ var DEALS = [
     price: "985 ₪",
     priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/athens.jpg",
-    imageAlt: "הפרתנון על האקרופוליס באתונה",
+    imageAlt: "גבעת ליקביטוס באתונה, עם הכנסייה הלבנה בראש הגבעה",
+    credit: {
+      name: "Mustang Joe",
+      license: "CC0",
+      href: "https://commons.wikimedia.org/wiki/File:Lycabettus_Hill,_Athens,_2024.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל אתונה 12/1/2027–15/1/2027, מלון 4 כוכבים"
   },
   {
@@ -60,6 +65,11 @@ var DEALS = [
     priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/budapest.jpg",
     imageAlt: "גשר השלשלאות מואר מעל הדנובה בבודפשט",
+    credit: {
+      name: "Wilfredo Rodríguez (Wilfredor)",
+      license: "CC0",
+      href: "https://commons.wikimedia.org/wiki/File:Sz%C3%A9chenyi_Chain_Bridge_in_Budapest_at_night.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל בודפשט 12/1/2027–15/1/2027, מלון 4 כוכבים"
   },
   {
@@ -105,7 +115,12 @@ var DEALS = [
     price: "1,316 ₪",
     priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים (2,632 ₪ לזוג)",
     image: "images/destinations/sofia.jpg",
-    imageAlt: "קתדרלת אלכסנדר נבסקי בסופיה",
+    imageAlt: "כיפות קתדרלת אלכסנדר נבסקי בסופיה",
+    credit: {
+      name: "Julian Lupyan",
+      license: "Public domain",
+      href: "https://commons.wikimedia.org/wiki/File:Dome_of_Saint_Alexander_Nevsky_Cathedral.jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל סופיה 17/1/2027–20/1/2027, מלון 5 כוכבים"
   },
   {
@@ -127,7 +142,7 @@ var DEALS = [
     image: "images/destinations/larnaca.jpg",
     imageAlt: "הטיילת והמבנים ההיסטוריים בלרנקה",
     credit: {
-      name: "Héctor Ochoa",
+      name: "Héctor Ochoa \"Robot8A\"",
       license: "CC BY-SA 4.0",
       href: "https://commons.wikimedia.org/wiki/File:Larnaca_Promenade_4.jpg"
     },
@@ -201,7 +216,12 @@ var DEALS = [
     price: "1,163 ₪",
     priceNote: "לאדם בחדר זוגי, כולל מסים והיטלים",
     image: "images/destinations/bucharest.jpg",
-    imageAlt: "ארמון הפרלמנט ומזרקות יונירי בבוקרשט",
+    imageAlt: "מזרקה מול ארמון הפרלמנט בבוקרשט",
+    credit: {
+      name: "dronepicr",
+      license: "CC BY 2.0",
+      href: "https://commons.wikimedia.org/wiki/File:Fountains_in_front_of_the_Romanian_Palace_of_Parliament_in_Bucharest_(47981521036).jpg"
+    },
     waText: "היי SASON TRAVEL, אני מעוניין בדיל בוקרשט — Leonardo Bucharest City Center, 8/2/2027–11/2/2027"
   }
 ];

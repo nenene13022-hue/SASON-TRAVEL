@@ -696,6 +696,38 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 .dest-grid:not(.show-more) .is-more { display: none; }
 
+.photo-credits {
+  margin-top: 1.1rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.photo-credits h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.photo-credits p { margin: 0.45rem 0; }
+
+.photo-credits ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-credits .photo-credit { margin: 0; }
+
+.dest-credit-name { font-weight: 700; color: var(--ink); }
+
+.g-hero-credit {
+  display: inline-block;
+  margin-top: 0.85rem;
+  font-size: 0.75rem;
+}
+
 /* steps */
 
 .steps {
@@ -928,6 +960,15 @@ ul { margin: 0; padding: 0; list-style: none; }
 }
 
 .photo-credit { display: inline-block; margin: 0.45rem 0; color: var(--muted); font-size: 0.75rem; }
+
+.g-hero .photo-credit.g-hero-credit {
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+}
+
+.g-hero .photo-credit.g-hero-credit:hover { color: #fff; }
+
+img[src$="batumi.jpg"] { object-position: 22% 62%; }
 
 .kicker { color: var(--blue); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 

@@ -16,7 +16,10 @@ var WEBP_READY = {
   "images/destinations/thailand.jpg": true,
   "images/destinations/usa.jpg": true,
   "images/destinations/vienna.jpg": true,
-  "images/destinations/batumi.jpg": true
+  "images/destinations/batumi.jpg": true,
+  "images/destinations/surprise.jpg": true,
+  "images/destinations/hero-rome.jpg": true,
+  "images/destinations/hero-prague.jpg": true
 };
 var cur = 0;
 var TOT = 7;
@@ -451,7 +454,7 @@ function renderDeals() {
       '<ul class="chips">' + lines.replace(/<li>/g, '<li class="chip">') + "</ul>" +
       '<p class="deal-price"><span class="deal-from">החל מ־</span><bdi class="deal-amount" dir="ltr">₪' + esc(priceAmount(deal.price)) + "</bdi></p>" +
       '<p class="deal-per">' + esc(deal.priceNote) + "</p>" +
-      (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · " + esc(deal.credit.license) + "</a>" : "") +
+      (deal.credit ? '<a class="deal-credit" href="' + esc(deal.credit.href) + '" target="_blank" rel="noopener noreferrer">צילום: ' + esc(deal.credit.name) + " · ויקימדיה קומונס · " + esc(deal.credit.license) + "</a>" : "") +
       '<div class="deal-actions">' +
       '<a class="btn btn-hot btn-block" href="#contact" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
       '<a class="btn btn-wa btn-block" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer">' + waIcon() + " וואטסאפ</a>" +
@@ -471,6 +474,16 @@ function renderDestinations() {
       '<span class="gib"><span class="glbl">' + esc(item.countryEn) + '</span><span class="gnm">' + esc(item.name) + "</span></span></button>";
   }).join("");
   watchReveal(grid);
+  renderDestCredits();
+}
+
+function renderDestCredits() {
+  var box = document.getElementById("dest-credits");
+  if (!box || typeof DESTINATIONS === "undefined") return;
+  box.innerHTML = DESTINATIONS.map(function (item) {
+    if (!item.credit) return "";
+    return "<li><span class=\"dest-credit-name\">" + esc(item.name) + "</span> " + creditLine(item.credit) + "</li>";
+  }).join("");
 }
 
 function creditLine(credit) {
