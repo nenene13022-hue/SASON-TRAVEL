@@ -109,7 +109,7 @@ function renderRecaptcha(formKey) {
   if (!host) return;
   if (formKey === "full") {
     var step = document.getElementById("s6");
-    if (step && step.style.display === "none") return;
+    if (step && (step.hidden || step.style.display === "none")) return;
   }
   try {
     recaptchaWidgets[formKey] = grecaptcha.render(host, {
