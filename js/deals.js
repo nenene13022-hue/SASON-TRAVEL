@@ -7,8 +7,9 @@
 
    שדות:
    id         מזהה קצר באנגלית, בלי רווחים
+   dest       המזהה של היעד בקובץ destinations.js (למשל prague). כך הדיל מופיע גם בעמוד היעד ובסינון לפי יעד
    title      שם הדיל כפי שמופיע בכרטיס. בלי שם מלון אם לא נמסר.
-   tag        תווית על התמונה
+   tag        שם המדינה באנגלית (לא מוצג באתר החדש, נשאר לתאימות)
    stars      1 עד 5, או 0 אם אין להציג שורת כוכבים
    start      תאריך יציאה
    end        תאריך חזרה (לתצוגה בלבד)
@@ -23,6 +24,7 @@
 var DEALS = [
   {
     id: "athens-2027-01",
+    dest: "athens",
     title: "אתונה, יוון",
     tag: "Greece",
     stars: 4,
@@ -49,6 +51,7 @@ var DEALS = [
   },
   {
     id: "budapest-2027-01",
+    dest: "budapest",
     title: "בודפשט, הונגריה",
     tag: "Hungary",
     stars: 4,
@@ -74,6 +77,7 @@ var DEALS = [
   },
   {
     id: "prague-2027-01-13",
+    dest: "prague",
     title: "פראג, צ'כיה",
     tag: "Czechia",
     stars: 3,
@@ -100,6 +104,7 @@ var DEALS = [
   },
   {
     id: "sofia-2027-01",
+    dest: "sofia",
     title: "סופיה, בולגריה",
     tag: "Bulgaria",
     stars: 5,
@@ -125,6 +130,7 @@ var DEALS = [
   },
   {
     id: "larnaca-2027-01",
+    dest: "larnaca",
     title: "לרנקה, קפריסין",
     tag: "Cyprus",
     stars: 4,
@@ -150,6 +156,7 @@ var DEALS = [
   },
   {
     id: "prague-2027-01",
+    dest: "prague",
     title: "פראג, צ'כיה",
     tag: "Czechia",
     stars: 5,
@@ -175,6 +182,7 @@ var DEALS = [
   },
   {
     id: "prague-grandium-2027-02",
+    dest: "prague",
     title: "פראג, צ'כיה",
     tag: "Czechia",
     stars: 5,
@@ -202,6 +210,7 @@ var DEALS = [
   },
   {
     id: "bucharest-2027-02",
+    dest: "bucharest",
     title: "בוקרשט, רומניה",
     tag: "Romania",
     stars: 4,
