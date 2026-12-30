@@ -8,6 +8,13 @@ var HE_DAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי",
 
 document.documentElement.classList.add("js");
 
+/* BASE: הקידומת לקבצים מעמודים בתתי תיקיות (למשל "../" בעמוד יעד) */
+var BASE = document.documentElement.getAttribute("data-base") || "";
+
+function siteUrl(path) {
+  return /^(https?:|mailto:|tel:|#|\/)/.test(path) ? path : BASE + path;
+}
+
 function esc(value) {
   return String(value == null ? "" : value)
     .replace(/&/g, "&amp;")
@@ -79,9 +86,9 @@ var WEBP_READY = {
 
 function photoHtml(src, alt, width, height, loading) {
   var load = loading ? ' loading="' + loading + '"' : "";
-  var img = '<img src="' + esc(src) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + load + ' decoding="async">';
+  var img = '<img src="' + esc(siteUrl(src)) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + load + ' decoding="async">';
   if (!WEBP_READY[src]) return img;
-  return '<picture><source srcset="' + esc(src.replace(/\.jpe?g$/i, ".webp")) + '" type="image/webp">' + img + "</picture>";
+  return '<picture><source srcset="' + esc(siteUrl(src).replace(/\.jpe?g$/i, ".webp")) + '" type="image/webp">' + img + "</picture>";
 }
 
 function creditHtml(credit) {
@@ -105,15 +112,17 @@ function track(name, params) {
 }
 
 function pageName() {
-  var page = location.pathname.split("/").pop() || "index.html";
-  return page.replace(".html", "") || "index";
+  var parts = location.pathname.split("/");
+  var page = (parts.pop() || "index.html").replace(".html", "") || "index";
+  var folder = parts.pop();
+  return folder === "deals" || folder === "destinations" ? folder + "/" + page : page;
 }
 
 function clickPlace(el) {
   if (el.closest(".action-bar")) return "action_bar";
   if (el.closest(".site-header")) return "header";
   if (el.closest(".deal")) return "deal_card";
-  if (el.closest(".sheet")) return "destination";
+  if (el.closest(".dest-hero")) return "destination";
   if (el.closest(".form-card")) return "form";
   if (el.closest(".site-footer")) return "footer";
   return pageName();
@@ -129,7 +138,7 @@ document.addEventListener("click", function (event) {
   if (card && card.getAttribute("data-id")) params.deal_id = card.getAttribute("data-id");
   if (href.indexOf("https://wa.me/") === 0) track("whatsapp_click", params);
   else if (href.indexOf("tel:") === 0) track("phone_click", params);
-  else if (href.indexOf("contact.html") === 0) track("quote_button_click", params);
+  else if (/(^|\/)contact\.html/.test(href)) track("quote_button_click", params);
 }, true);
 
 /* תפריט */
@@ -138,18 +147,31 @@ document.addEventListener("click", function (event) {
   var button = document.getElementById("menu-btn");
   if (!header || !button) return;
 
+  var nav = document.getElementById("main-nav");
+
+  /* כשהתפריט פתוח, מה שמאחוריו לא נגיש למקלדת ולקורא מסך, והמיקוד עובר לקישור הראשון */
   function setMenu(open) {
+    var wasOpen = document.documentElement.classList.contains("menu-open");
+    if (open === wasOpen) return;
     document.documentElement.classList.toggle("menu-open", open);
     document.documentElement.classList.toggle("menu-lock", open);
     button.setAttribute("aria-expanded", open ? "true" : "false");
     button.setAttribute("aria-label", open ? "סגירת התפריט" : "פתיחת התפריט");
+    document.querySelectorAll("main, .site-footer, .action-bar").forEach(function (el) {
+      if (open) el.setAttribute("inert", "");
+      else el.removeAttribute("inert");
+    });
+    if (open) {
+      var first = nav.querySelector("a, button");
+      if (first) first.focus();
+    }
   }
 
   button.addEventListener("click", function () {
     setMenu(!document.documentElement.classList.contains("menu-open"));
   });
 
-  document.getElementById("main-nav").addEventListener("click", function (event) {
+  nav.addEventListener("click", function (event) {
     if (event.target.closest("a")) setMenu(false);
   });
 

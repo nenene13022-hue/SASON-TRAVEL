@@ -48,9 +48,9 @@ var DatePicker = (function () {
     var b = parts(to);
     var n = nights(from, to);
     var text;
-    if (a.y === b.y && a.m === b.m) text = a.d + "–" + b.d + " ב" + MONTHS[a.m] + " " + a.y;
-    else if (a.y === b.y) text = a.d + " ב" + MONTHS[a.m] + " – " + b.d + " ב" + MONTHS[b.m] + " " + a.y;
-    else text = a.d + " ב" + MONTHS[a.m] + " " + a.y + " – " + b.d + " ב" + MONTHS[b.m] + " " + b.y;
+    if (a.y === b.y && a.m === b.m) text = a.d + "-" + b.d + " ב" + MONTHS[a.m] + " " + a.y;
+    else if (a.y === b.y) text = a.d + " ב" + MONTHS[a.m] + " עד " + b.d + " ב" + MONTHS[b.m] + " " + a.y;
+    else text = a.d + " ב" + MONTHS[a.m] + " " + a.y + " עד " + b.d + " ב" + MONTHS[b.m] + " " + b.y;
     return text + " · " + (n === 1 ? "לילה אחד" : n + " לילות");
   }
   function farNote(from) {

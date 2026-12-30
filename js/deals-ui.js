@@ -44,9 +44,9 @@ function shortRange(start, end) {
   var b = isoParts(end);
   if (!a) return "";
   if (!b) return a.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
-  if (a.m === b.m && a.y === b.y) return a.d + "–" + b.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
-  if (a.y === b.y) return a.d + " ב" + HE_MONTHS[a.m - 1] + " – " + b.d + " ב" + HE_MONTHS[b.m - 1] + " " + b.y;
-  return formatDmy(start) + " – " + formatDmy(end);
+  if (a.m === b.m && a.y === b.y) return a.d + "-" + b.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
+  if (a.y === b.y) return a.d + " ב" + HE_MONTHS[a.m - 1] + " עד " + b.d + " ב" + HE_MONTHS[b.m - 1] + " " + b.y;
+  return formatDmy(start) + " עד " + formatDmy(end);
 }
 
 function weekdayOf(iso) {
@@ -77,6 +77,12 @@ function starsHtml(count) {
   return '<span class="stars" title="מלון ' + n + ' כוכבים"><span aria-hidden="true">' + new Array(n + 1).join("★") + '</span><span class="sr-only">מלון ' + n + " כוכבים</span></span>";
 }
 
+/* לדיל שנוסף בלי להריץ את tools/build.py אין עדיין עמוד משלו, אז הקישור מוביל אליו בעמוד הדילים */
+function dealPageUrl(deal) {
+  var hasPage = typeof DEAL_PAGES !== "undefined" && DEAL_PAGES[deal.id];
+  return siteUrl(hasPage ? "deals/" + deal.id + ".html" : "deals.html#deal-" + deal.id);
+}
+
 function dealCard(deal, today, opts) {
   var options = opts || {};
   var nights = nightsOf(deal);
@@ -91,11 +97,11 @@ function dealCard(deal, today, opts) {
   var dayLine = deal.end ? weekdayOf(deal.start) + " עד " + weekdayOf(deal.end) : weekdayOf(deal.start);
   return '<article class="deal rv" id="deal-' + esc(deal.id) + '" data-id="' + esc(deal.id) + '">' +
     '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, options.eager ? "eager" : "lazy") +
-      '<div class="tags">' + (soon ? '<span class="tag tag-coral">' + esc(soon) + "</span>" : "") + "</div>" +
       creditHtml(deal.credit) +
     "</div>" +
     '<div class="deal-body">' +
-      '<div class="deal-top"><div><h' + heading + ">" + esc(dealCity(deal)) + "</h" + heading + '><p class="deal-country">' + esc(dealCountry(deal)) + "</p></div>" + starsHtml(deal.stars) + "</div>" +
+      (soon ? '<div class="deal-tags"><span class="tag tag-coral">' + esc(soon) + "</span></div>" : "") +
+      '<div class="deal-top"><div><h' + heading + '><a class="deal-link" href="' + esc(dealPageUrl(deal)) + '">' + esc(dealCity(deal)) + "</a></h" + heading + '><p class="deal-country">' + esc(dealCountry(deal)) + "</p></div>" + starsHtml(deal.stars) + "</div>" +
       '<p class="deal-when">' + icon("cal") + "<span>" + esc(shortRange(deal.start, deal.end)) + (nights ? " · " + esc(nightsText(nights)) : "") + "<br><small>" + esc(dayLine) + "</small></span></p>" +
       (visible.length ? '<ul class="incl">' + visible.map(li).join("") + "</ul>" : "") +
       (extra.length ? '<details class="deal-more"><summary>' + (extra.length === 1 ? "פרט נוסף" : "עוד " + extra.length + " פרטים") + "</summary><ul class=\"incl\">" + extra.map(li).join("") + "</ul></details>" : "") +
@@ -103,7 +109,7 @@ function dealCard(deal, today, opts) {
         '<div class="price"><span class="price-from">החל מ־</span><bdi class="price-amount" dir="ltr">₪' + esc(priceText(deal.price)) + '</bdi><span class="price-note">' + esc(deal.priceNote) + "</span></div>" +
         '<div class="deal-actions">' +
           '<a class="btn btn-wa btn-icon" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ על הדיל ל' + esc(dealCity(deal)) + '">' + icon("wa") + "</a>" +
-          '<a class="btn btn-ink" href="contact.html?deal=' + encodeURIComponent(deal.id) + '" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
+          '<a class="btn btn-ink" href="' + esc(siteUrl("contact.html?deal=" + encodeURIComponent(deal.id))) + '" data-quote="' + esc(deal.id) + '">בקשת הצעה</a>' +
         "</div>" +
       "</div>" +
     "</div>" +
@@ -147,12 +153,6 @@ document.addEventListener("click", function (event) {
 function renderHome() {
   var grid = document.getElementById("home-deals");
   var active = activeDeals();
-  var countEl = document.getElementById("fact-deals");
-  if (countEl) countEl.textContent = String(active.length);
-  var destEl = document.getElementById("fact-dests");
-  if (destEl && typeof DESTINATIONS !== "undefined") {
-    destEl.textContent = String(DESTINATIONS.filter(function (d) { return d.region !== "other"; }).length);
-  }
   var allLink = document.getElementById("home-deals-all");
   if (allLink) allLink.textContent = active.length ? "לכל " + active.length + " הדילים" : "לעמוד הדילים";
   if (!grid) return;
@@ -373,5 +373,37 @@ function initDealsPage() {
   }
 }
 
+/* רשימות דילים בעמודי אזור, יעד ודיל: <div data-deal-list data-dest="prague"> */
+function renderDealLists() {
+  var today = todayInIsrael();
+  document.querySelectorAll("[data-deal-list]").forEach(function (box) {
+    var dest = box.getAttribute("data-dest");
+    var region = box.getAttribute("data-region");
+    var exclude = box.getAttribute("data-exclude");
+    var limit = Number(box.getAttribute("data-limit")) || 0;
+    var list = activeDeals().filter(function (deal) {
+      if (dest && deal.dest !== dest) return false;
+      if (exclude && deal.id === exclude) return false;
+      if (region) {
+        var d = findDestination(deal.dest);
+        if (!d || d.region !== region) return false;
+      }
+      return true;
+    });
+    if (limit) list = list.slice(0, limit);
+    box.innerHTML = list.map(function (deal) { return dealCard(deal, today); }).join("");
+    box.hidden = !list.length;
+    var empty = box.nextElementSibling;
+    if (empty && empty.hasAttribute("data-deal-empty")) empty.hidden = !!list.length;
+    watchReveal(box);
+  });
+  var page = document.querySelector("[data-deal-page]");
+  if (page && page.getAttribute("data-start") < today) {
+    var note = page.querySelector(".deal-over");
+    if (note) note.hidden = false;
+  }
+}
+
 renderHome();
 initDealsPage();
+renderDealLists();
