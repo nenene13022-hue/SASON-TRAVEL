@@ -176,6 +176,18 @@ button { cursor: pointer; }
 .nav-sub a small { color: var(--muted); font-weight: 400; font-size: 0.85rem; }
 .nav-sub a:hover { background: var(--sand); }
 
+/* תפריט היעדים: לוח רחב עם עמודה לכל אזור */
+.header-in { position: relative; }
+.nav-list > li.has-mega { position: static; }
+.nav-mega { inset-inline: var(--gutter); top: calc(100% - 4px); min-width: 0; padding: 1.25rem 1.5rem 1rem; }
+.nav-mega.open { display: block; }
+.mega-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.25rem; }
+.mega-col ul { display: grid; gap: 0.1rem; list-style: none; }
+.nav-sub .mega-title { display: block; padding: 0.4rem 0.5rem; margin-bottom: 0.25rem; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--ink); font-weight: 700; }
+.nav-sub .mega-col li a { display: block; padding: 0.35rem 0.5rem; font-weight: 500; color: var(--ink-2); }
+.nav-sub .mega-col li a:hover { color: var(--ink); }
+.nav-sub .mega-all { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.85rem; padding: 0.5rem; font-weight: 700; color: var(--ink); text-decoration: underline; text-decoration-color: var(--coral); text-decoration-thickness: 2px; }
+
 .nav-mobile { display: none; }
 .nav-contact { display: none; }
 .g-hero-credit { display: inline-block; margin-top: 1.75rem; color: rgba(255, 255, 255, 0.75); font-size: 0.75rem; text-decoration: none; }
@@ -716,6 +728,63 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
 .nf p { color: var(--ink-2); }
 .nf .g-cta, .nf .g-more { justify-content: center; }
 
+/* עמודי אזור, יעד ודיל */
+.h-sec { margin-bottom: 1rem; font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+.h-sub { margin-block: 0.5rem 0.6rem; font-size: 1.05rem; }
+
+.region-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.region-card { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); text-decoration: none; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.region-card:hover { color: var(--ink); box-shadow: var(--shadow); transform: translateY(-2px); }
+.region-photo { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sand); }
+.region-photo picture, .region-photo img { width: 100%; height: 100%; object-fit: cover; }
+.region-body { display: grid; gap: 0.3rem; padding: 1rem 1.15rem 1.2rem; }
+.region-name { font-size: 1.3rem; }
+.region-note { color: var(--ink-2); }
+.region-list { color: var(--muted); font-size: 0.92rem; }
+
+.az-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; }
+.az-list a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 1rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 500; text-decoration: none; }
+.az-list a:hover { border-color: var(--ink); }
+
+.callout { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 1rem 2rem; margin-top: 2rem; padding: 1.5rem 1.75rem; border-radius: var(--r-lg); background: var(--sand); }
+.callout h2 { font-size: 1.35rem; }
+.callout p { margin-top: 0.35rem; color: var(--ink-2); max-width: 44rem; }
+
+a.dest { text-decoration: none; }
+a.dest:hover { color: var(--ink); }
+.dest-name { font-size: 1.1rem; }
+
+.page-head-dest { padding-block: clamp(1.5rem, 4vw, 2.5rem); }
+.dest-hero { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: clamp(1.5rem, 4vw, 3rem); }
+.dest-hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; }
+.dest-hero .kicker { margin-top: 0.25rem; color: var(--muted); font-size: 1.05rem; }
+.dest-hero .lede { margin-top: 0.9rem; color: var(--ink-2); font-size: 1.08rem; max-width: 36rem; }
+.dest-hero .hero-actions { margin-top: 1.5rem; }
+.dest-hero-photo, .deal-page-photo { position: relative; margin: 0; overflow: hidden; border-radius: var(--r-lg); aspect-ratio: 3 / 2; background: var(--sand); }
+.dest-hero-photo picture, .dest-hero-photo img, .deal-page-photo picture, .deal-page-photo img { width: 100%; height: 100%; object-fit: cover; }
+.dest-info { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.dest-info .facts { grid-template-columns: 1fr; }
+
+.deal-page { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.deal-page-body { display: grid; gap: 1rem; }
+.deal-page-body h1 { font-size: clamp(2rem, 4.4vw, 2.8rem); font-weight: 800; }
+.deal-page-body .deal-when { font-size: 1.05rem; }
+.price-box { display: grid; gap: 1rem; padding: 1.25rem; border-radius: var(--r-lg); background: var(--sand); }
+.price-box .price-amount { font-size: 2.2rem; }
+.price-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.price-actions .btn { flex: 1 1 10rem; }
+.deal-link { color: inherit; text-decoration: none; }
+.deal-link:hover { color: inherit; text-decoration: underline; text-decoration-color: var(--coral); }
+
+.about-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: start; }
+.about-text { color: var(--ink-2); max-width: 40rem; }
+.about-grid .hero-actions { margin-top: 1.25rem; }
+.link-list { display: grid; gap: 0.5rem; list-style: none; }
+.link-list a { color: var(--ink); font-weight: 600; }
+.trip-card { color: var(--ink); text-decoration: none; transition: box-shadow 0.2s ease, transform 0.2s ease; }
+.trip-card:hover { color: var(--ink); box-shadow: var(--shadow); transform: translateY(-2px); }
+.trip-name { font-size: 1.3rem; }
+
 /* הופעה בגלילה */
 .js .rv { opacity: 0; transform: translateY(14px); transition: opacity 0.5s ease, transform 0.5s ease; }
 .js .rv.vis { opacity: 1; transform: none; }
@@ -724,6 +793,8 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
 @media (max-width: 1080px) {
   .deal-grid { grid-template-columns: repeat(2, 1fr); }
   .dest-grid { grid-template-columns: repeat(3, 1fr); }
+  .mega-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .region-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
@@ -738,13 +809,19 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
   .nav-link { width: 100%; justify-content: space-between; min-height: 58px; padding: 0 0.25rem; border-radius: 0; font-size: 1.15rem; font-weight: 600; color: var(--ink); }
   .nav-link:hover { background: none; }
   .nav-link[aria-current="page"] { box-shadow: none; color: var(--coral-ink); }
-  .nav-sub { position: static; display: grid; min-width: 0; padding: 0 0 0.75rem; border: 0; box-shadow: none; background: none; }
+  .nav-sub, .nav-mega { position: static; display: none; min-width: 0; padding: 0 0 0.9rem; border: 0; box-shadow: none; background: none; }
+  .nav-sub.open { display: grid; }
+  .nav-mega.open { display: block; }
   .nav-sub a { padding: 0.55rem 0.75rem; }
-  .nav-sub-toggle { pointer-events: none; }
+  .mega-grid { grid-template-columns: 1fr; gap: 0.75rem; }
+  .mega-col ul { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+  .nav-sub .mega-title { border-bottom: 0; padding: 0.3rem 0.75rem; }
+  .nav-sub .mega-col li a { padding: 0.35rem 0.85rem; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 0.95rem; }
+  .nav-sub .mega-all { margin-top: 0.5rem; padding-inline: 0.75rem; }
   .nav-mobile { display: block; }
   .nav-list > li.nav-contact { display: flex; flex-wrap: wrap; gap: 0.6rem; padding-top: 1.25rem; border-bottom: 0; }
   .nav-contact .btn { flex: 1 1 10rem; }
-  .nav-sub-toggle .chev { display: none; }
+  .nav-sub-toggle .chev { width: 18px; height: 18px; }
   .menu-btn { display: inline-flex; }
   .header-in { justify-content: space-between; }
   html.menu-lock, html.menu-lock body { overflow: hidden; }
@@ -759,6 +836,8 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
   .faq-nav { position: static; display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .faq-nav a { border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
   .g-two { grid-template-columns: 1fr; }
+  .dest-hero, .dest-info, .deal-page, .about-grid { grid-template-columns: 1fr; }
+  .dest-hero-photo { order: -1; }
 }
 
 @media (max-width: 720px) {
@@ -794,7 +873,8 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
   .dest-body { padding: 0.7rem 0.8rem 0.85rem; }
   .dest-body strong { font-size: 1rem; }
   .fields { grid-template-columns: 1fr; }
-  .cta-band, .g-end-box { grid-template-columns: 1fr; }
+  .cta-band, .g-end-box, .callout { grid-template-columns: 1fr; }
+  .region-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: 1.75rem; }
   .toolbar-label { display: none; }
   .toolbar { position: static; }
@@ -812,7 +892,7 @@ html.dp-lock, html.dp-lock body { overflow: hidden; }
 }
 
 @media (hover: none) {
-  .deal:hover, .dest:hover, .tile:hover { transform: none; }
+  .deal:hover, .dest:hover, .tile:hover, .region-card:hover, .trip-card:hover { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
