@@ -138,18 +138,31 @@ document.addEventListener("click", function (event) {
   var button = document.getElementById("menu-btn");
   if (!header || !button) return;
 
+  var nav = document.getElementById("main-nav");
+
+  /* כשהתפריט פתוח, מה שמאחוריו לא נגיש למקלדת ולקורא מסך, והמיקוד עובר לקישור הראשון */
   function setMenu(open) {
+    var wasOpen = document.documentElement.classList.contains("menu-open");
+    if (open === wasOpen) return;
     document.documentElement.classList.toggle("menu-open", open);
     document.documentElement.classList.toggle("menu-lock", open);
     button.setAttribute("aria-expanded", open ? "true" : "false");
     button.setAttribute("aria-label", open ? "סגירת התפריט" : "פתיחת התפריט");
+    document.querySelectorAll("main, .site-footer, .action-bar").forEach(function (el) {
+      if (open) el.setAttribute("inert", "");
+      else el.removeAttribute("inert");
+    });
+    if (open) {
+      var first = nav.querySelector("a, button");
+      if (first) first.focus();
+    }
   }
 
   button.addEventListener("click", function () {
     setMenu(!document.documentElement.classList.contains("menu-open"));
   });
 
-  document.getElementById("main-nav").addEventListener("click", function (event) {
+  nav.addEventListener("click", function (event) {
     if (event.target.closest("a")) setMenu(false);
   });
 

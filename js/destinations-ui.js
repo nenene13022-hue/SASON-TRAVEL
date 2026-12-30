@@ -14,8 +14,8 @@ function destCard(item) {
   var tag = count ? '<span class="tag tag-coral">' + (count === 1 ? "דיל פתוח" : count + " דילים פתוחים") + "</span>" : "";
   var sub = item.region === "other" ? "נבחר יחד לפי התאריכים" : item.countryHe + " · " + item.flight;
   return '<button type="button" class="dest rv" data-id="' + esc(item.id) + '" aria-haspopup="dialog">' +
-    '<span class="dest-photo">' + photoHtml(item.image, item.imageAlt, 800, 600, "lazy") + tag + "</span>" +
-    '<span class="dest-body"><strong>' + esc(item.name) + "</strong><span>" + esc(sub) + "</span></span></button>";
+    '<span class="dest-photo">' + photoHtml(item.image, item.imageAlt, 800, 600, "lazy") + "</span>" +
+    '<span class="dest-body"><strong>' + esc(item.name) + "</strong><span>" + esc(sub) + "</span>" + tag + "</span></button>";
 }
 
 function renderDestinations() {
@@ -62,10 +62,10 @@ function openSheet(id, fromHash) {
       facts +
       '<div><h3>מה עושים שם</h3><ul class="chips">' + item.highlights.map(function (h) { return '<li class="tag">' + esc(h) + "</li>"; }).join("") + "</ul></div>" +
       dealList +
-      '<p class="note-box">' + esc(item.packageName) + " · " + esc(item.packageInfo) + " · מחיר " + esc(item.price) + "</p>" +
+      '<p class="note-box"><strong>' + esc(item.packageName) + ":</strong> " + esc(item.packageInfo) + ". מחיר " + esc(item.price) + ".</p>" +
       '<div class="sheet-actions">' +
-        '<a class="btn btn-wa" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + icon("wa") + "שאלו בוואטסאפ</a>" +
-        '<a class="btn btn-line" href="contact.html?dest=' + encodeURIComponent(id) + '">לבקשת הצעה מפורטת</a>' +
+        '<a class="btn btn-wa" href="' + esc(waLink(item.wa)) + '" target="_blank" rel="noopener noreferrer">' + icon("wa") + "וואטסאפ</a>" +
+        '<a class="btn btn-line" href="contact.html?dest=' + encodeURIComponent(id) + '">בקשת הצעה</a>' +
       "</div>" +
     "</div>";
   var sheet = document.getElementById("sheet");

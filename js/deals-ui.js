@@ -44,9 +44,9 @@ function shortRange(start, end) {
   var b = isoParts(end);
   if (!a) return "";
   if (!b) return a.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
-  if (a.m === b.m && a.y === b.y) return a.d + "–" + b.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
-  if (a.y === b.y) return a.d + " ב" + HE_MONTHS[a.m - 1] + " – " + b.d + " ב" + HE_MONTHS[b.m - 1] + " " + b.y;
-  return formatDmy(start) + " – " + formatDmy(end);
+  if (a.m === b.m && a.y === b.y) return a.d + "-" + b.d + " ב" + HE_MONTHS[a.m - 1] + " " + a.y;
+  if (a.y === b.y) return a.d + " ב" + HE_MONTHS[a.m - 1] + " עד " + b.d + " ב" + HE_MONTHS[b.m - 1] + " " + b.y;
+  return formatDmy(start) + " עד " + formatDmy(end);
 }
 
 function weekdayOf(iso) {
@@ -91,10 +91,10 @@ function dealCard(deal, today, opts) {
   var dayLine = deal.end ? weekdayOf(deal.start) + " עד " + weekdayOf(deal.end) : weekdayOf(deal.start);
   return '<article class="deal rv" id="deal-' + esc(deal.id) + '" data-id="' + esc(deal.id) + '">' +
     '<div class="deal-photo">' + photoHtml(deal.image, deal.imageAlt, 800, 500, options.eager ? "eager" : "lazy") +
-      '<div class="tags">' + (soon ? '<span class="tag tag-coral">' + esc(soon) + "</span>" : "") + "</div>" +
       creditHtml(deal.credit) +
     "</div>" +
     '<div class="deal-body">' +
+      (soon ? '<div class="deal-tags"><span class="tag tag-coral">' + esc(soon) + "</span></div>" : "") +
       '<div class="deal-top"><div><h' + heading + ">" + esc(dealCity(deal)) + "</h" + heading + '><p class="deal-country">' + esc(dealCountry(deal)) + "</p></div>" + starsHtml(deal.stars) + "</div>" +
       '<p class="deal-when">' + icon("cal") + "<span>" + esc(shortRange(deal.start, deal.end)) + (nights ? " · " + esc(nightsText(nights)) : "") + "<br><small>" + esc(dayLine) + "</small></span></p>" +
       (visible.length ? '<ul class="incl">' + visible.map(li).join("") + "</ul>" : "") +
@@ -103,7 +103,7 @@ function dealCard(deal, today, opts) {
         '<div class="price"><span class="price-from">החל מ־</span><bdi class="price-amount" dir="ltr">₪' + esc(priceText(deal.price)) + '</bdi><span class="price-note">' + esc(deal.priceNote) + "</span></div>" +
         '<div class="deal-actions">' +
           '<a class="btn btn-wa btn-icon" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ על הדיל ל' + esc(dealCity(deal)) + '">' + icon("wa") + "</a>" +
-          '<a class="btn btn-ink" href="contact.html?deal=' + encodeURIComponent(deal.id) + '" data-quote="' + esc(deal.id) + '">לבקשת הצעה</a>' +
+          '<a class="btn btn-ink" href="contact.html?deal=' + encodeURIComponent(deal.id) + '" data-quote="' + esc(deal.id) + '">בקשת הצעה</a>' +
         "</div>" +
       "</div>" +
     "</div>" +
@@ -147,12 +147,6 @@ document.addEventListener("click", function (event) {
 function renderHome() {
   var grid = document.getElementById("home-deals");
   var active = activeDeals();
-  var countEl = document.getElementById("fact-deals");
-  if (countEl) countEl.textContent = String(active.length);
-  var destEl = document.getElementById("fact-dests");
-  if (destEl && typeof DESTINATIONS !== "undefined") {
-    destEl.textContent = String(DESTINATIONS.filter(function (d) { return d.region !== "other"; }).length);
-  }
   var allLink = document.getElementById("home-deals-all");
   if (allLink) allLink.textContent = active.length ? "לכל " + active.length + " הדילים" : "לעמוד הדילים";
   if (!grid) return;

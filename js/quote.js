@@ -224,7 +224,10 @@ function sendQuick(event) {
   var phone = phoneEl.value.trim();
   function fail(message, field) {
     err.textContent = message;
-    if (field) field.focus();
+    if (field) {
+      markInvalid(field, "q-err");
+      field.focus();
+    }
     return false;
   }
   if (!dest) return fail("כתבו יעד", destEl);
@@ -254,13 +257,26 @@ function sendQuick(event) {
   return false;
 }
 
+/* שדה שגוי מסומן גם לקוראי מסך, והסימון יורד כשמתחילים לתקן */
+function markInvalid(field, errorId) {
+  field.setAttribute("aria-invalid", "true");
+  field.setAttribute("aria-describedby", errorId);
+  if (field.dataset.invalidWatch) return;
+  field.dataset.invalidWatch = "1";
+  var clear = function () {
+    field.removeAttribute("aria-invalid");
+    field.removeAttribute("aria-describedby");
+  };
+  field.addEventListener("input", clear);
+  field.addEventListener("change", clear);
+}
+
 /* טופס מפורט */
 function showError(message, field) {
   $("ferr").textContent = message;
   if (field) {
-    field.classList.add("is-bad");
+    markInvalid(field, "ferr");
     field.focus();
-    setTimeout(function () { field.classList.remove("is-bad"); }, 3000);
   }
 }
 
