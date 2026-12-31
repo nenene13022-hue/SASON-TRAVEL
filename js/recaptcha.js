@@ -1,8 +1,11 @@
 var RECAPTCHA_SITE_KEY = "6Ldq41EuAAAAAInSC1GBSdsVc1lONBdWIGAfKvgF";
 var RECAPTCHA_MESSAGE = "יש לסמן \"אני לא רובוט\" לפני השליחה";
 var RECAPTCHA_WIDGET_WIDTH = 304;
+var RECAPTCHA_SRC = "https://www.google.com/recaptcha/api.js?onload=sasonRecaptchaOnload&render=explicit&hl=iw";
 var recaptchaWidgets = { quick: null, full: null };
 var recaptchaReady = false;
+var recaptchaLoading = false;
+var recaptchaWanted = { quick: false, full: false };
 
 function recaptchaErrorEl(formKey) {
   return document.getElementById(formKey === "full" ? "full-captcha-err" : "q-captcha-err");
@@ -14,6 +17,11 @@ function recaptchaFitEl(formKey) {
 
 function recaptchaHostId(formKey) {
   return formKey === "full" ? "recaptcha-full" : "recaptcha-quick";
+}
+
+function recaptchaFormEl(formKey) {
+  if (formKey === "full") return document.getElementById("wizard") || document.getElementById("s6");
+  return document.getElementById("quick-form");
 }
 
 function showRecaptchaError(formKey) {
@@ -45,6 +53,7 @@ function recaptchaToken(formKey) {
 }
 
 function requireRecaptcha(formKey) {
+  ensureRecaptcha(formKey);
   var token = recaptchaToken(formKey);
   if (token) {
     clearRecaptchaError(formKey);
@@ -131,14 +140,70 @@ function renderRecaptcha(formKey) {
   setTimeout(function () { fitRecaptcha(formKey); }, 300);
 }
 
+function renderWantedRecaptcha() {
+  if (recaptchaWanted.quick) renderRecaptcha("quick");
+  if (recaptchaWanted.full) renderRecaptcha("full");
+}
+
 function renderAllRecaptcha() {
-  renderRecaptcha("quick");
-  renderRecaptcha("full");
+  recaptchaWanted.quick = true;
+  recaptchaWanted.full = true;
+  renderWantedRecaptcha();
+}
+
+function loadRecaptchaScript() {
+  if (recaptchaReady || recaptchaLoading) return;
+  if (typeof document === "undefined") return;
+  recaptchaLoading = true;
+  var script = document.createElement("script");
+  script.src = RECAPTCHA_SRC;
+  script.async = true;
+  script.defer = true;
+  script.onerror = function () {
+    recaptchaLoading = false;
+  };
+  document.head.appendChild(script);
+}
+
+function ensureRecaptcha(formKey) {
+  if (formKey === "full" || formKey === "quick") recaptchaWanted[formKey] = true;
+  else {
+    if (document.getElementById("recaptcha-quick")) recaptchaWanted.quick = true;
+    if (document.getElementById("recaptcha-full")) recaptchaWanted.full = true;
+  }
+  if (recaptchaReady) {
+    renderWantedRecaptcha();
+    return;
+  }
+  loadRecaptchaScript();
 }
 
 function sasonRecaptchaOnload() {
   recaptchaReady = true;
-  renderAllRecaptcha();
+  recaptchaLoading = false;
+  renderWantedRecaptcha();
+}
+
+function bindLazyRecaptcha() {
+  ["quick", "full"].forEach(function (formKey) {
+    var form = recaptchaFormEl(formKey);
+    if (!form) return;
+    var start = function () { ensureRecaptcha(formKey); };
+    form.addEventListener("focusin", start);
+    form.addEventListener("pointerdown", start);
+    form.addEventListener("input", start);
+    form.addEventListener("keydown", start);
+    form.addEventListener("submit", start);
+  });
+  var submit = document.getElementById("q-submit");
+  if (submit) submit.addEventListener("click", function () { ensureRecaptcha("quick"); });
+  var next = document.getElementById("bn");
+  if (next) next.addEventListener("click", function () { ensureRecaptcha("full"); });
+  document.querySelectorAll(".captcha-box").forEach(function (box) {
+    box.addEventListener("pointerdown", function () {
+      ensureRecaptcha(box.id === "full-captcha" ? "full" : "quick");
+    });
+  });
 }
 
 window.SasonRecaptcha = {
@@ -148,6 +213,7 @@ window.SasonRecaptcha = {
   clearError: clearRecaptchaError,
   render: renderRecaptcha,
   renderAll: renderAllRecaptcha,
+  ensure: ensureRecaptcha,
   fit: fitRecaptcha,
   fitAll: fitAllRecaptcha,
   message: RECAPTCHA_MESSAGE
@@ -158,4 +224,6 @@ window.sasonRecaptchaOnload = sasonRecaptchaOnload;
 if (typeof window !== "undefined") {
   window.addEventListener("resize", fitAllRecaptcha);
   window.addEventListener("orientationchange", fitAllRecaptcha);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bindLazyRecaptcha);
+  else bindLazyRecaptcha();
 }

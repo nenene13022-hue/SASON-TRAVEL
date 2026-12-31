@@ -10,6 +10,7 @@
 import json
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(sys.argv[1])
@@ -17,7 +18,18 @@ ORIGIN = "https://nenene13022-hue.github.io/SASON-TRAVEL/"
 WA = "https://wa.me/972545412040"
 TEL = "tel:+972545412040"
 PHONE = "054-541-2040"
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">'
+FONT_HREF = "https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap"
+FONTS = (
+    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+    f'<link rel="preload" as="style" href="{FONT_HREF}">\n'
+    f'<link href="{FONT_HREF}" rel="stylesheet" media="print" onload="this.media=\'all\'">\n'
+    f'<noscript><link href="{FONT_HREF}" rel="stylesheet"></noscript>'
+)
+HERO_PRELOAD = (
+    '\n<link rel="preload" as="image" type="image/webp" href="images/destinations/budapest-800.webp" media="(max-width: 960px)" fetchpriority="high">'
+    '\n<link rel="preload" as="image" type="image/webp" href="images/destinations/budapest.webp" media="(min-width: 961px)" fetchpriority="high">'
+)
 GA = '''<script async src="https://www.googletagmanager.com/gtag/js?id=G-QJFV046MH1"></script>
 <script>
 window.dataLayer = window.dataLayer || [];
@@ -317,16 +329,85 @@ def breadcrumb_ld(name, path, middle=()):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
 
 
-def pic(src, alt, w, h, loading="lazy", prio=False):
+def pic(src, alt, w, h, loading="lazy", prio=False, sizes=None):
     webp = src.rsplit(".", 1)[0] + ".webp"
     pr = ' fetchpriority="high"' if prio else ""
+    local = src[3:] if src.startswith("../") else src
+    stem = local.rsplit(".", 1)[0]
+    prefix = "../" if src.startswith("../") else ""
+    jpg800 = ROOT / f"{stem}-800.jpg"
+    webp800 = ROOT / f"{stem}-800.webp"
+    if jpg800.exists() and webp800.exists():
+        size_attr = sizes or ("(max-width: 720px) 100vw, 800px" if loading == "eager" else "(max-width: 720px) 50vw, 400px")
+        full_w = 1600
+        return (
+            f'<picture><source type="image/webp" srcset="{prefix}{stem}-800.webp 800w, {webp} {full_w}w" sizes="{size_attr}">'
+            f'<img src="{prefix}{stem}-800.jpg" srcset="{prefix}{stem}-800.jpg 800w, {src} {full_w}w" sizes="{size_attr}" '
+            f'alt="{alt}" width="{w}" height="{h}" loading="{loading}"{pr} decoding="async"></picture>'
+        )
     return f'<picture><source srcset="{webp}" type="image/webp"><img src="{src}" alt="{alt}" width="{w}" height="{h}" loading="{loading}"{pr} decoding="async"></picture>'
 
 
+def hero_pic(alt):
+    sizes = "(max-width: 960px) 100vw, 58vw"
+    webp = (
+        "images/destinations/budapest-800.webp 800w, "
+        "images/destinations/budapest-1200.webp 1200w, "
+        "images/destinations/budapest.webp 1600w"
+    )
+    jpg = (
+        "images/destinations/budapest-800.jpg 800w, "
+        "images/destinations/budapest-1200.jpg 1200w, "
+        "images/destinations/budapest.jpg 1600w"
+    )
+    return (
+        f'<picture><source type="image/webp" srcset="{webp}" sizes="{sizes}">'
+        f'<img src="images/destinations/budapest-800.jpg" srcset="{jpg}" sizes="{sizes}" alt="{alt}" '
+        f'width="1600" height="894" loading="eager" fetchpriority="high" decoding="async"></picture>'
+    )
+
+
+def israel_today():
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Asia/Jerusalem")).date().isoformat()
+    except Exception:
+        return datetime.utcnow().date().isoformat()
+
+
+def deal_expiry_script(start):
+    return f'''
+<script>
+(function () {{
+  var start = "{start}";
+  var today;
+  try {{
+    today = new Intl.DateTimeFormat("en-CA", {{ timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }}).format(new Date());
+  }} catch (err) {{
+    var d = new Date();
+    today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }}
+  if (start && today && start < today) {{
+    var robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {{
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }}
+    robots.setAttribute("content", "noindex, follow");
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.parentNode.removeChild(canonical);
+    location.replace("../deals.html");
+  }}
+}})();
+</script>'''
+
+
 # ---------- index ----------
-def dest_tile(dest_id):
+def dest_tile(dest_id, featured=False):
     d = DEST[dest_id]
-    return (f'<a href="destinations/{d["id"]}.html">{pic(d["image"], d["imageAlt"], 800, 600)}'
+    sizes = "(max-width: 720px) 100vw, 50vw" if featured else "(max-width: 720px) 50vw, 25vw"
+    return (f'<a href="destinations/{d["id"]}.html">{pic(d["image"], d["imageAlt"], 800, 600, sizes=sizes)}'
             f'<span>{H(d["name"])}<small>{H(d["countryHe"])}</small></span></a>')
 
 
@@ -342,11 +423,11 @@ def credit_bits(dest_ids):
 def build_index():
     budapest = DEST["budapest"]
     dest_ids = ["budapest", "prague", "athens", "rhodes", "rome", "dubai", "tbilisi", "larnaca"]
-    dest_html = "".join(dest_tile(i) for i in dest_ids)
+    dest_html = "".join(dest_tile(i, featured=(n == 0)) for n, i in enumerate(dest_ids))
     main = f'''<main id="main">
   <section class="hero">
     <div class="hero-banner">
-      <div class="hero-photo">{pic(budapest["image"], budapest["imageAlt"], 1600, 1000, "eager", True)}</div>
+      <div class="hero-photo">{hero_pic(budapest["imageAlt"])}</div>
       <div class="hero-panel">
         <div class="hero-copy">
           <span class="eyebrow">SASON TRAVEL · סוכנות נסיעות לכל הארץ</span>
@@ -440,9 +521,9 @@ def build_index():
     <div class="wrap">
       <div class="sec-head"><div><h2 id="h-browse">לפי סוג חופשה</h2></div></div>
       <div class="trip-row">
-        <a class="trip-link" href="honeymoon.html">{pic(DEST["rhodes"]["image"], DEST["rhodes"]["imageAlt"], 800, 500)}<div><h3>ירח דבש</h3><p>יעדים ועונות לזוגות</p></div></a>
-        <a class="trip-link" href="family-vacation.html">{pic(DEST["larnaca"]["image"], DEST["larnaca"]["imageAlt"], 800, 500)}<div><h3>חופשה משפחתית</h3><p>יעדים נוחים עם ילדים</p></div></a>
-        <a class="trip-link" href="europe-weekend.html">{pic(DEST["prague"]["image"], DEST["prague"]["imageAlt"], 800, 500)}<div><h3>סופ״ש באירופה</h3><p>ערים לשלושה-ארבעה לילות</p></div></a>
+        <a class="trip-link" href="honeymoon.html">{pic(DEST["rhodes"]["image"], DEST["rhodes"]["imageAlt"], 800, 500, sizes="(max-width: 960px) 100vw, 33vw")}<div><h3>ירח דבש</h3><p>יעדים ועונות לזוגות</p></div></a>
+        <a class="trip-link" href="family-vacation.html">{pic(DEST["larnaca"]["image"], DEST["larnaca"]["imageAlt"], 800, 500, sizes="(max-width: 960px) 100vw, 33vw")}<div><h3>חופשה משפחתית</h3><p>יעדים נוחים עם ילדים</p></div></a>
+        <a class="trip-link" href="europe-weekend.html">{pic(DEST["prague"]["image"], DEST["prague"]["imageAlt"], 800, 500, sizes="(max-width: 960px) 100vw, 33vw")}<div><h3>סופ״ש באירופה</h3><p>ערים לשלושה-ארבעה לילות</p></div></a>
       </div>
       <p class="home-credits">{credit_bits(["rhodes", "larnaca", "prague"])}</p>
     </div>
@@ -469,8 +550,8 @@ def build_index():
 </script>'''
     h = head("SASON TRAVEL | סוכנות נסיעות לכל הארץ, דילים וחבילות חופשה",
              "SASON TRAVEL, סוכנות נסיעות לכל הארץ. דילים וחבילות חופשה בהתאמה אישית, טיסה ומלון, ושירות בכל ישראל בוואטסאפ 054-541-2040.",
-             "", jsonld=[ORG], extra='\n<link rel="preload" as="image" href="images/destinations/budapest.webp" type="image/webp">')
-    write("index.html", page(h, "home", main, SCRIPTS_DEALS + ["js/datepicker.js", "js/quote.js", "js/recaptcha.js", "https://www.google.com/recaptcha/api.js?onload=sasonRecaptchaOnload&amp;render=explicit&amp;hl=iw"], body_class="home"))
+             "", jsonld=[ORG], extra=HERO_PRELOAD)
+    write("index.html", page(h, "home", main, SCRIPTS_DEALS + ["js/datepicker.js", "js/quote.js", "js/recaptcha.js"], body_class="home"))
 
 
 # ---------- deals ----------
@@ -658,7 +739,7 @@ def build_contact():
     h = head("בקשת הצעה לחופשה בחו״ל | SASON TRAVEL",
              "בקשת הצעה לטיסה ומלון: טופס מהיר או מפורט, ונפתחת הודעת וואטסאפ מוכנה עם הפרטים. אפשר גם להתקשר ל־054-541-2040.",
              "contact.html", jsonld=[breadcrumb_ld("בקשת הצעה", "contact.html")])
-    write("contact.html", page(h, "contact", main, ["js/deals.js", "js/destinations.js", "js/pages.js", "js/site.js", "js/deals-ui.js", "js/datepicker.js", "js/quote.js", "js/recaptcha.js", "https://www.google.com/recaptcha/api.js?onload=sasonRecaptchaOnload&amp;render=explicit&amp;hl=iw"]))
+    write("contact.html", page(h, "contact", main, ["js/deals.js", "js/destinations.js", "js/pages.js", "js/site.js", "js/deals-ui.js", "js/datepicker.js", "js/quote.js", "js/recaptcha.js"]))
 
 
 # ---------- faq ----------
@@ -904,7 +985,7 @@ def build_destination(d):
           <a class="btn btn-ink" href="{p}contact.html?dest={d["id"]}">בקשת הצעה</a>
         </div>
       </div>
-      <figure class="dest-hero-photo">{pic(p + d["image"], H(d["imageAlt"]), 1200, 800, "eager", True)}{credit_html(d.get("credit"))}</figure>
+      <figure class="dest-hero-photo">{pic(p + d["image"], H(d["imageAlt"]), 1200, 800, "eager", True, sizes="(max-width: 960px) 100vw, 50vw")}{credit_html(d.get("credit"))}</figure>
     </div>
   </div>
   <section class="section-tight" aria-labelledby="h-facts">
@@ -968,7 +1049,7 @@ def build_deal(deal):
   </div>
   <section class="section-tight" data-deal-page data-start="{deal["start"]}">
     <div class="wrap deal-page">
-      <figure class="deal-page-photo">{pic(p + deal["image"], H(deal["imageAlt"]), 1200, 800, "eager", True)}{credit_html(deal.get("credit"))}</figure>
+      <figure class="deal-page-photo">{pic(p + deal["image"], H(deal["imageAlt"]), 1200, 800, "eager", True, sizes="(max-width: 960px) 100vw, 50vw")}{credit_html(deal.get("credit"))}</figure>
       <div class="deal-page-body">
         <p class="note-box deal-over" hidden>תאריך היציאה של הדיל הזה עבר. כתבו לנו, ונבדוק תאריכים דומים.</p>
         <div class="deal-top"><div><h1>{H(city)}</h1><p class="deal-country">{H(country)}</p></div>{stars}</div>
@@ -995,8 +1076,16 @@ def build_deal(deal):
   </section>
 </main>'''
     desc = f'דיל ל{city}, {country}: {short_range(deal["start"], deal["end"])}, החל מ־{deal["price"]} {deal["priceNote"]}. טיסה ומלון, ומענה בוואטסאפ.'
+    expired = deal["start"] < israel_today()
+    extra = deal_expiry_script(deal["start"])
+    robots = ""
+    if expired:
+        robots = "noindex, follow"
+        extra = '<meta http-equiv="refresh" content="0; url=../deals.html">' + extra
+        desc = f'הדיל ל{city} כבר יצא. הדילים הפתוחים של SASON TRAVEL מופיעים בעמוד הדילים.'
     h = head(f'דיל ל{city}, {short_range(deal["start"], deal["end"])} | SASON TRAVEL', desc, path, og_image=deal["image"], p=p,
-             jsonld=[breadcrumb_ld(f"{city}, {short_range(deal['start'], deal['end'])}", path, [("דילים", "deals.html")])])
+             jsonld=[] if expired else [breadcrumb_ld(f"{city}, {short_range(deal['start'], deal['end'])}", path, [("דילים", "deals.html")])],
+             extra=extra, robots=robots)
     write(path, page(h, "deals", main, SCRIPTS_DEALS, p=p))
 
 
@@ -1085,7 +1174,15 @@ def reskin(name, current="", p=""):
     s = path.read_text(encoding="utf-8")
     keep_email = "js/contact-email.js" in s
     # head: fonts, theme
-    s = re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">\s*<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\s*<link href="https://fonts.googleapis.com/css2[^"]*" rel="stylesheet">', FONTS, s)
+    s = re.sub(
+        r'<link rel="preconnect" href="https://fonts.googleapis.com">\s*'
+        r'<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\s*'
+        r'(?:<link rel="preload" as="style" href="https://fonts.googleapis.com/css2[^"]*">\s*)?'
+        r'<link href="https://fonts.googleapis.com/css2[^"]*" rel="stylesheet"(?: media="print" onload="this.media=\'all\'")?>'
+        r'(?:\s*<noscript><link href="https://fonts.googleapis.com/css2[^"]*" rel="stylesheet"></noscript>)?',
+        FONTS,
+        s,
+    )
     s = s.replace('<meta name="theme-color" content="#1f6484">', '<meta name="theme-color" content="#ffffff">')
     s = s.replace('<meta name="theme-color" content="#faf7f2">', '<meta name="theme-color" content="#ffffff">')
     s = s.replace('<meta name="theme-color" content="#102433">', '<meta name="theme-color" content="#ffffff">')
@@ -1134,13 +1231,17 @@ reskin("404.html", "", "/SASON-TRAVEL/")
 
 # ---------- sitemap ----------
 def build_sitemap():
+    today = israel_today()
     pages = [("", "weekly", "1.0"), ("deals.html", "weekly", "0.9"), ("destinations.html", "monthly", "0.9"), ("contact.html", "monthly", "0.8")]
     pages += [(f'destinations/{r["id"]}.html', "monthly", "0.7") for r in REGIONS_USED]
     pages += [(f'destinations/{d["id"]}.html', "monthly", "0.7") for d in DATA["DESTINATIONS"] if d["region"] != "other"]
-    pages += [(f'deals/{d["id"]}.html', "weekly", "0.6") for d in DATA["DEALS"]]
+    pages += [(f'deals/{d["id"]}.html', "weekly", "0.6") for d in DATA["DEALS"] if d.get("start") and d["start"] >= today]
     pages += [(n, "monthly", "0.6") for n in ["trips.html", "honeymoon.html", "family-vacation.html", "europe-weekend.html", "about.html", "faq.html"]]
     pages += [(n, "yearly", "0.3") for n in ["cancellation.html", "privacy.html", "accessibility.html", "credits.html"]]
-    body = "".join(f"  <url>\n    <loc>{ORIGIN}{u}</loc>\n    <changefreq>{c}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n" for u, c, pr in pages)
+    body = "".join(
+        f"  <url>\n    <loc>{ORIGIN}{u}</loc>\n    <lastmod>{today}</lastmod>\n    <changefreq>{c}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n"
+        for u, c, pr in pages
+    )
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', encoding="utf-8")
     print("wrote sitemap.xml", len(pages))
 

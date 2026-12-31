@@ -304,7 +304,8 @@ function showStep(index) {
   if (window.SasonRecaptcha) {
     SasonRecaptcha.clearError("full");
     if (index === TOTAL_STEPS - 1) {
-      SasonRecaptcha.render("full");
+      if (SasonRecaptcha.ensure) SasonRecaptcha.ensure("full");
+      else SasonRecaptcha.render("full");
       SasonRecaptcha.fit("full");
     }
   }
@@ -534,7 +535,7 @@ function setTab(name) {
   });
   if (name === "full") copyQuickToFull();
   if (window.SasonRecaptcha) {
-    SasonRecaptcha.renderAll();
+    if (name === "full" && SasonRecaptcha.ensure) SasonRecaptcha.ensure("full");
     SasonRecaptcha.fitAll();
   }
 }
