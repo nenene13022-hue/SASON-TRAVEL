@@ -115,6 +115,7 @@ def header(p, current):
       </ul>
     </nav>
     <div class="header-actions">
+      <a class="header-phone" href="{TEL}"><bdi dir="ltr">{PHONE}</bdi></a>
       <a class="btn btn-wa btn-sm btn-head" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
       <a class="btn btn-ink btn-sm btn-head" href="{p}contact.html">בקשת הצעה</a>
       <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="פתיחת התפריט">{ic("menu", 20).replace('<svg ', '<svg class="i-open" ')}{ic("close", 20).replace('<svg ', '<svg class="i-close" ')}</button>
@@ -123,7 +124,7 @@ def header(p, current):
 </header>'''
 
 
-def footer(p):
+def footer(p, current=""):
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
@@ -175,7 +176,7 @@ def footer(p):
 <nav class="action-bar" aria-label="יצירת קשר מהירה">
   <a class="ab-call" href="{TEL}">{ic("phone")}חיוג</a>
   <a class="ab-wa" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
-  <a class="ab-quote" href="{p}contact.html">בקשת הצעה</a>
+  <a class="ab-quote" href="{"#quick-request" if current == "home" else p + "contact.html"}">בקשת הצעה</a>
 </nav>'''
 
 
@@ -192,7 +193,7 @@ def head(title, desc, path, og_image="images/og.jpg", og_type="website", jsonld=
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#faf7f2">{rob}{canon}
+<meta name="theme-color" content="#ffffff">{rob}{canon}
 <meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="SASON TRAVEL">
@@ -211,15 +212,16 @@ def head(title, desc, path, og_image="images/og.jpg", og_type="website", jsonld=
 </head>'''
 
 
-def page(headhtml, current, main, scripts, p=""):
+def page(headhtml, current, main, scripts, p="", body_class=""):
     tags = "\n".join(f'<script src="{s if s.startswith("http") else p + s}"{" async defer" if s.startswith("http") else ""}></script>' for s in scripts)
+    body = f'<body class="{body_class}">' if body_class else "<body>"
     return f'''{headhtml}
-<body>
+{body}
 <a class="skip" href="#main">לתוכן</a>
 {SPRITE}
 {header(p, current)}
 {main}
-{footer(p)}
+{footer(p, current)}
 {tags}
 </body>
 </html>
@@ -322,39 +324,92 @@ def pic(src, alt, w, h, loading="lazy", prio=False):
 
 
 # ---------- index ----------
+def dest_tile(dest_id):
+    d = DEST[dest_id]
+    return (f'<a href="destinations/{d["id"]}.html">{pic(d["image"], d["imageAlt"], 800, 600)}'
+            f'<span>{H(d["name"])}<small>{H(d["countryHe"])}</small></span></a>')
+
+
+def credit_bits(dest_ids):
+    bits = []
+    for dest_id in dest_ids:
+        d = DEST[dest_id]
+        c = d["credit"]
+        bits.append(f'<a href="{c["href"]}" target="_blank" rel="noopener noreferrer">{H(d["name"])}, צילום {H(c["name"])}, {H(c["license"])}</a>')
+    return " · ".join(bits)
+
+
 def build_index():
-    athens, budapest, prague = DEST["athens"], DEST["budapest"], DEST["prague"]
+    budapest = DEST["budapest"]
+    dest_ids = ["budapest", "prague", "athens", "rhodes", "rome", "dubai", "tbilisi", "larnaca"]
+    dest_html = "".join(dest_tile(i) for i in dest_ids)
     main = f'''<main id="main">
   <section class="hero">
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">SASON TRAVEL · סוכנות נסיעות לכל הארץ</span>
-        <h1>חופשה בחו״ל, <em>מסודרת</em> מההודעה הראשונה</h1>
-        <p class="lede">דילים פתוחים עם תאריך ומחיר, וחבילות טיסה ומלון בהתאמה אישית. כותבים לנו בוואטסאפ ומקבלים הצעה, בדרך כלל תוך שעות ספורות.</p>
-        <div class="hero-actions">
-          <a class="btn btn-ink btn-lg" href="deals.html">לדילים הפתוחים {ic("arrow")}</a>
-          <a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
+    <div class="hero-banner">
+      <div class="hero-photo">{pic(budapest["image"], budapest["imageAlt"], 1600, 1000, "eager", True)}</div>
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="eyebrow">SASON TRAVEL · סוכנות נסיעות לכל הארץ</span>
+          <h1>חופשה בחו״ל, <em>מסודרת</em> מההודעה הראשונה</h1>
+          <p class="lede">דילים פתוחים עם תאריך ומחיר, וחבילות טיסה ומלון בהתאמה אישית. כותבים לנו בוואטסאפ ומקבלים הצעה, בדרך כלל תוך שעות ספורות.</p>
+          <div class="hero-actions">
+            <a class="btn btn-line btn-lg" href="deals.html">לדילים הפתוחים</a>
+            <a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
+          </div>
+          <a class="hero-credit" href="{budapest["credit"]["href"]}" target="_blank" rel="noopener noreferrer">צילום: {H(budapest["credit"]["name"])} · {H(budapest["credit"]["license"])}</a>
         </div>
       </div>
-      <div class="mosaic" aria-hidden="true">
-        <figure>{pic(budapest["image"], "", 800, 1000, "eager", True)}</figure>
-        <figure>{pic(prague["image"], "", 800, 500, "eager")}</figure>
-        <figure>{pic(athens["image"], "", 800, 500, "eager")}</figure>
+    </div>
+    <div class="wrap hero-form-wrap">
+      <form class="hero-form" id="quick-form" novalidate>
+        <h2 id="quick-request">בקשת הצעה מהירה</h2>
+        <p class="form-intro">חמישה שדות, ואתם בוואטסאפ. בשליחה אתם מאשרים את <a href="privacy.html" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות</a>.</p>
+        <p class="note-box mb-m" id="prefill" hidden></p>
+        <div class="fields">
+          <label class="field field-wide"><span>לאן?</span><input class="input" id="q-dest" type="text" dir="auto" name="dest" placeholder="אתונה, פראג, בודפשט" autocomplete="off"></label>
+          <div class="field dp-field field-wide">
+            <span class="field-label" id="q-dates-label">תאריכים <small>(לא חובה)</small></span>
+            <button class="dp-trigger" id="q-dates" type="button" aria-describedby="q-dates-label">{ic("cal")}<span class="dp-value">בחרו יציאה וחזרה</span></button>
+            <input id="q-from" type="hidden" name="from"><input id="q-to" type="hidden" name="to">
+            <p class="dp-note" id="q-dates-note" role="status" hidden></p>
+          </div>
+          <label class="field"><span>שם</span><input class="input" id="q-name" type="text" dir="auto" name="name" placeholder="ישראל ישראלי" autocomplete="name"></label>
+          <label class="field"><span>טלפון</span><input class="input" id="q-phone" type="tel" name="tel" placeholder="05X-XXXXXXX" autocomplete="tel" inputmode="tel"></label>
+          <label class="field field-wide"><span>נוסעים</span><input class="input" id="q-people" type="number" name="people" min="1" max="30" value="2" inputmode="numeric"></label>
+        </div>
+        <div class="form-foot">
+          <div class="captcha-box"><div class="captcha-fit" id="q-captcha-fit"><div id="recaptcha-quick" class="captcha-widget"></div></div><p class="captcha-err" id="q-captcha-err" role="alert" hidden></p></div>
+          <p class="form-err" id="q-err" role="alert"></p>
+          <button class="btn btn-wa btn-lg btn-block" id="q-submit" type="submit">{ic("wa")}קבלו הצעה בוואטסאפ</button>
+          <div class="form-status" id="q-status" role="status" hidden></div>
+          <p class="form-small"><a href="contact.html?form=full">לטופס המפורט</a></p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <p class="tagline-strip">דילים פתוחים, חבילות בהתאמה אישית, ושירות בכל ישראל</p>
+
+  <section class="section" aria-labelledby="h-topics">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 id="h-topics">מה אפשר לסדר איתנו</h2></div></div>
+      <div class="topics">
+        <article class="topic"><a href="deals.html"><span class="topic-icon">{ic("tag", 32)}</span><h3>דילים פתוחים</h3><p>חבילות עם תאריך ומחיר, לפי חודש ויעד.</p></a></article>
+        <article class="topic"><a href="destinations.html"><span class="topic-icon">{ic("pin", 32)}</span><h3>יעדים</h3><p>מידע על כל יעד, לפי אזור, ומתי כדאי לטוס.</p></a></article>
+        <article class="topic"><a href="contact.html"><span class="topic-icon">{ic("cal", 32)}</span><h3>חופשה בהתאמה אישית</h3><p>ספרו לנו מה בא לכם, ונרכיב טיסה ומלון.</p></a></article>
+        <article class="topic"><a href="about.html"><span class="topic-icon">{ic("phone", 32)}</span><h3>שירות בכל ישראל</h3><p>נהוראי ששון. כותבים בוואטסאפ או מתקשרים.</p></a></article>
       </div>
     </div>
   </section>
 
-  <section class="section-tight" aria-labelledby="h-browse">
+  <section class="section section-sand" aria-labelledby="h-how">
     <div class="wrap">
-      <div class="sec-head"><div><h2 id="h-browse">מה אתם מחפשים?</h2></div></div>
-      <ul class="tiles">
-        <li><a class="tile tile-feature" href="deals.html"><span class="tile-icon">{ic("tag", 24)}</span><div><h3>דילים פתוחים</h3><p>חבילות עם תאריך ומחיר, לפי חודש ויעד</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-        <li><a class="tile" href="destinations.html"><span class="tile-icon">{ic("pin", 24)}</span><div><h3>יעדים</h3><p>מידע על כל יעד, לפי אזור</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-        <li><a class="tile" href="contact.html"><span class="tile-icon">{ic("spark", 24)}</span><div><h3>חופשה בהתאמה אישית</h3><p>ספרו לנו מה בא לכם ונרכיב הצעה</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-        <li><a class="tile" href="honeymoon.html"><span class="tile-icon">{ic("heart", 24)}</span><div><h3>ירח דבש</h3><p>יעדים ועונות לזוגות</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-        <li><a class="tile" href="family-vacation.html"><span class="tile-icon">{ic("family", 24)}</span><div><h3>חופשה משפחתית</h3><p>יעדים נוחים עם ילדים</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-        <li><a class="tile" href="europe-weekend.html"><span class="tile-icon">{ic("city", 24)}</span><div><h3>סופ״ש באירופה</h3><p>ערים לשלושה-ארבעה לילות</p></div>{ic("arrow", 20).replace('<svg ', '<svg class="arrow" ')}</a></li>
-      </ul>
+      <div class="sec-head"><div><h2 id="h-how">איך זה עובד</h2></div></div>
+      <ol class="steps">
+        <li class="step"><h3>כותבים יעד ותאריכים</h3><p>בטופס המהיר למעלה, בטופס המפורט, או ישר בוואטסאפ.</p></li>
+        <li class="step"><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול, בדרך כלל תוך שעות ספורות.</p></li>
+        <li class="step"><h3>משלמים וטסים</h3><p>התשלום רק אחרי שאישרתם את הפרטים: העברה בנקאית, כרטיס אשראי, או מזומן בהתאם לחוק צמצום השימוש במזומן.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -370,6 +425,28 @@ def build_index():
     </div>
   </section>
 
+  <section class="section" aria-labelledby="h-dest">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><h2 id="h-dest">יעדים</h2><p>טיסה ומלון לפי בקשה. בחרו יעד לפרטים.</p></div>
+        <a class="text-link" href="destinations.html">לכל היעדים</a>
+      </div>
+      <div class="home-dest">{dest_html}</div>
+      <p class="home-credits">{credit_bits(dest_ids)}</p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-browse">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 id="h-browse">לפי סוג חופשה</h2></div></div>
+      <div class="trip-row">
+        <a class="trip-link" href="honeymoon.html">{pic(DEST["rhodes"]["image"], DEST["rhodes"]["imageAlt"], 800, 500)}<div><h3>ירח דבש</h3><p>יעדים ועונות לזוגות</p></div></a>
+        <a class="trip-link" href="family-vacation.html">{pic(DEST["larnaca"]["image"], DEST["larnaca"]["imageAlt"], 800, 500)}<div><h3>חופשה משפחתית</h3><p>יעדים נוחים עם ילדים</p></div></a>
+        <a class="trip-link" href="europe-weekend.html">{pic(DEST["prague"]["image"], DEST["prague"]["imageAlt"], 800, 500)}<div><h3>סופ״ש באירופה</h3><p>ערים לשלושה-ארבעה לילות</p></div></a>
+      </div>
+      <p class="home-credits">{credit_bits(["rhodes", "larnaca", "prague"])}</p>
+    </div>
+  </section>
 
   <section class="section">
     <div class="wrap">
@@ -386,14 +463,14 @@ def build_index():
 <script>
 /* קישורים ישנים לעמוד הראשי (למשל index.html#deals) מובילים לעמודים החדשים */
 (function () {{
-  var map = {{ "#deals": "deals.html", "#quick-request": "contact.html", "#contact": "contact.html", "#gallery": "destinations.html", "#faq": "faq.html", "#how": "about.html#how", "#payment": "about.html#how" }};
+  var map = {{ "#deals": "deals.html", "#contact": "contact.html", "#gallery": "destinations.html", "#faq": "faq.html", "#how": "about.html#how", "#payment": "about.html#how" }};
   if (map[location.hash]) location.replace(map[location.hash]);
 }})();
 </script>'''
     h = head("SASON TRAVEL | סוכנות נסיעות לכל הארץ, דילים וחבילות חופשה",
              "SASON TRAVEL, סוכנות נסיעות לכל הארץ. דילים וחבילות חופשה בהתאמה אישית, טיסה ומלון, ושירות בכל ישראל בוואטסאפ 054-541-2040.",
              "", jsonld=[ORG], extra='\n<link rel="preload" as="image" href="images/destinations/budapest.webp" type="image/webp">')
-    write("index.html", page(h, "home", main, SCRIPTS_DEALS))
+    write("index.html", page(h, "home", main, SCRIPTS_DEALS + ["js/datepicker.js", "js/quote.js", "js/recaptcha.js", "https://www.google.com/recaptcha/api.js?onload=sasonRecaptchaOnload&amp;render=explicit&amp;hl=iw"], body_class="home"))
 
 
 # ---------- deals ----------
@@ -1009,7 +1086,9 @@ def reskin(name, current="", p=""):
     keep_email = "js/contact-email.js" in s
     # head: fonts, theme
     s = re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">\s*<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\s*<link href="https://fonts.googleapis.com/css2[^"]*" rel="stylesheet">', FONTS, s)
-    s = s.replace('<meta name="theme-color" content="#1f6484">', '<meta name="theme-color" content="#faf7f2">')
+    s = s.replace('<meta name="theme-color" content="#1f6484">', '<meta name="theme-color" content="#ffffff">')
+    s = s.replace('<meta name="theme-color" content="#faf7f2">', '<meta name="theme-color" content="#ffffff">')
+    s = s.replace('<meta name="theme-color" content="#102433">', '<meta name="theme-color" content="#ffffff">')
     if 'classList.add("js")' not in s[:s.index("</head>")]:
         s = s.replace("</head>", '<script>document.documentElement.classList.add("js");</script>\n</head>', 1)
     # body start to <main
@@ -1024,7 +1103,7 @@ def reskin(name, current="", p=""):
         scripts += f'\n<script src="{p}js/contact-email.js" defer></script>'
     s = s[:end_main] + "\n" + footer(p) + "\n" + scripts + "\n" + s[end_body:]
     # old links and button classes
-    s = s.replace("index.html#quick-request", "contact.html").replace("index.html#deals", "deals.html")
+    s = s.replace("index.html#quick-request", "index.html#quick-request").replace("index.html#deals", "deals.html")
     s = re.sub(r'class="btn btn-hot"(\s+href="https://wa\.me)', r'class="btn btn-wa"\1', s)
     s = s.replace('class="btn btn-hot"', 'class="btn btn-ink"').replace('class="btn nwa"', 'class="btn btn-wa"')
     path.write_text(s, encoding="utf-8")

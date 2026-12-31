@@ -138,7 +138,7 @@ document.addEventListener("click", function (event) {
   if (card && card.getAttribute("data-id")) params.deal_id = card.getAttribute("data-id");
   if (href.indexOf("https://wa.me/") === 0) track("whatsapp_click", params);
   else if (href.indexOf("tel:") === 0) track("phone_click", params);
-  else if (/(^|\/)contact\.html/.test(href)) track("quote_button_click", params);
+  else if (/(^|\/)contact\.html/.test(href) || href.indexOf("#quick-request") !== -1) track("quote_button_click", params);
 }, true);
 
 /* תפריט */
@@ -231,3 +231,19 @@ function watchReveal(root) {
   nodes.forEach(function (el) { revealObserver.observe(el); });
 }
 watchReveal(document);
+
+/* בעמוד הבית הכותרת שקופה מעל תמונת הפתיחה, ונעשית מלאה אחרי גלילה */
+(function () {
+  if (!document.body.classList.contains("home")) return;
+  var header = document.querySelector(".site-header");
+  if (!header) return;
+  function syncHeader() {
+    var solid = window.scrollY > 18 || document.documentElement.classList.contains("menu-open");
+    header.classList.toggle("is-solid", solid);
+  }
+  syncHeader();
+  window.addEventListener("scroll", syncHeader, { passive: true });
+  document.getElementById("menu-btn") && document.getElementById("menu-btn").addEventListener("click", function () {
+    setTimeout(syncHeader, 0);
+  });
+})();

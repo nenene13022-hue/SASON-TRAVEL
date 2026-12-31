@@ -108,7 +108,7 @@ function dealCard(deal, today, opts) {
       '<div class="deal-foot">' +
         '<div class="price"><span class="price-from">החל מ־</span><bdi class="price-amount" dir="ltr">₪' + esc(priceText(deal.price)) + '</bdi><span class="price-note">' + esc(deal.priceNote) + "</span></div>" +
         '<div class="deal-actions">' +
-          '<a class="btn btn-wa btn-icon" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ על הדיל ל' + esc(dealCity(deal)) + '">' + icon("wa") + "</a>" +
+          '<a class="btn btn-wa" href="' + esc(waLink(deal.waText)) + '" target="_blank" rel="noopener noreferrer" aria-label="וואטסאפ על הדיל ל' + esc(dealCity(deal)) + '">' + icon("wa") + "וואטסאפ</a>" +
           '<a class="btn btn-ink" href="' + esc(siteUrl("contact.html?deal=" + encodeURIComponent(deal.id))) + '" data-quote="' + esc(deal.id) + '">בקשת הצעה</a>' +
         "</div>" +
       "</div>" +

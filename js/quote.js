@@ -502,18 +502,19 @@ function submitLead() {
 }
 
 function resetForm() {
+  if (!$("wizard")) return;
   fd = emptyLead();
   document.querySelectorAll("#wizard .op").forEach(function (option) {
     option.classList.remove("on");
     markPressed(option);
   });
-  ["df", "dt", "fn", "fp", "fe", "fno", "dest-free"].forEach(function (id) { $(id).value = ""; });
+  ["df", "dt", "fn", "fp", "fe", "fno", "dest-free"].forEach(function (id) { if ($(id)) $(id).value = ""; });
   if (fullDates) fullDates.clear();
-  $("adults").value = "2";
-  $("kids").value = "1";
+  if ($("adults")) $("adults").value = "2";
+  if ($("kids")) $("kids").value = "1";
   $("wizard").hidden = false;
-  $("suc").classList.remove("show");
-  $("bn").disabled = false;
+  if ($("suc")) $("suc").classList.remove("show");
+  if ($("bn")) $("bn").disabled = false;
   quoteBusy = false;
   if (window.SasonRecaptcha) {
     SasonRecaptcha.reset("full");
@@ -578,6 +579,7 @@ function readPrefill() {
 }
 
 function applyPrefill() {
+  if (!$("dest-free")) return;
   var deal = prefill.deal;
   var dest = prefill.dest;
   if (deal) {
@@ -586,7 +588,7 @@ function applyPrefill() {
     fd.dateTo = deal.end || "";
     $("dest-free").value = deal.title;
     if (fullDates) fullDates.set(deal.start || "", deal.end || "");
-    if (!$("fno").value.trim()) $("fno").value = "מעוניין בדיל: " + deal.title + (deal.when ? " (" + deal.when + ")" : "");
+    if ($("fno") && !$("fno").value.trim()) $("fno").value = "מעוניין בדיל: " + deal.title + (deal.when ? " (" + deal.when + ")" : "");
   } else if (dest && dest.region !== "other") {
     fd.dest = dest.name;
     $("dest-free").value = dest.name;
@@ -595,6 +597,7 @@ function applyPrefill() {
 
 function showPrefillBanner() {
   var box = $("prefill");
+  if (!box) return;
   var deal = prefill.deal;
   if (deal) {
     box.innerHTML = "<strong>הדיל שבחרתם:</strong> " + esc(deal.title) + " · " + esc(shortRange(deal.start, deal.end)) + " · החל מ־₪" + esc(String(deal.price).replace("₪", "").trim()) + " " + esc(deal.priceNote);
@@ -603,6 +606,16 @@ function showPrefillBanner() {
     box.innerHTML = "<strong>סוג הבקשה:</strong> " + esc(kindLabel()) + ". כתבו לאן ומתי, ונרכיב הצעה לפי התאריכים שלכם.";
     box.hidden = false;
   }
+}
+
+function watchFormStart(form, type) {
+  if (!form) return;
+  var sent = false;
+  form.addEventListener("focusin", function () {
+    if (sent) return;
+    sent = true;
+    track("form_start", { form_type: type });
+  });
 }
 
 function initQuote() {
@@ -618,47 +631,53 @@ function initQuote() {
 
   if (typeof DatePicker !== "undefined") {
     quickDates = DatePicker.attach({ trigger: $("q-dates"), fromInput: $("q-from"), toInput: $("q-to"), noteEl: $("q-dates-note"), placeholder: "בחרו יציאה וחזרה", name: "תאריכי נסיעה" });
-    fullDates = DatePicker.attach({ trigger: $("f-dates"), fromInput: $("df"), toInput: $("dt"), noteEl: $("f-dates-note"), placeholder: "בחרו יציאה וחזרה", name: "תאריכי נסיעה" });
+    if ($("f-dates")) {
+      fullDates = DatePicker.attach({ trigger: $("f-dates"), fromInput: $("df"), toInput: $("dt"), noteEl: $("f-dates-note"), placeholder: "בחרו יציאה וחזרה", name: "תאריכי נסיעה" });
+    }
     if (prefill.deal) quickDates.set(prefill.deal.start || "", prefill.deal.end || "");
   }
   showPrefillBanner();
 
   $("quick-form").addEventListener("submit", sendQuick);
-  $("wizard").addEventListener("click", function (event) {
-    var option = event.target.closest(".op");
-    if (option) onOption(option);
-  });
-  $("wizard").addEventListener("change", function (event) {
-    var kid = event.target.getAttribute("data-kid");
-    if (kid != null) fd.kidsAges[Number(kid)] = event.target.value;
-  });
-  $("kids").addEventListener("input", function () {
-    fd.numKids = parseInt(this.value, 10) || 1;
-    buildKidAges();
-  });
-  $("dest-free").addEventListener("input", function () {
-    fd.dest = this.value;
-    clearGroup($("s2").querySelector(".options"));
-  });
-  $("df").addEventListener("input", function () { fd.dateFrom = this.value; });
-  $("dt").addEventListener("input", function () { fd.dateTo = this.value; });
-  $("bn").addEventListener("click", nextStep);
-  $("bb").addEventListener("click", prevStep);
-  $("again").addEventListener("click", resetForm);
-
-  var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener("click", function () { setTab(tab.getAttribute("data-tab")); });
-    tab.addEventListener("keydown", function (event) {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      var next = tabs[(i + 1) % tabs.length];
-      next.focus();
-      setTab(next.getAttribute("data-tab"));
+  watchFormStart($("quick-form"), "quick");
+  if ($("wizard")) {
+    watchFormStart($("wizard"), "full");
+    $("wizard").addEventListener("click", function (event) {
+      var option = event.target.closest(".op");
+      if (option) onOption(option);
     });
-  });
+    $("wizard").addEventListener("change", function (event) {
+      var kid = event.target.getAttribute("data-kid");
+      if (kid != null) fd.kidsAges[Number(kid)] = event.target.value;
+    });
+    $("kids").addEventListener("input", function () {
+      fd.numKids = parseInt(this.value, 10) || 1;
+      buildKidAges();
+    });
+    $("dest-free").addEventListener("input", function () {
+      fd.dest = this.value;
+      clearGroup($("s2").querySelector(".options"));
+    });
+    $("df").addEventListener("input", function () { fd.dateFrom = this.value; });
+    $("dt").addEventListener("input", function () { fd.dateTo = this.value; });
+    $("bn").addEventListener("click", nextStep);
+    $("bb").addEventListener("click", prevStep);
+    $("again").addEventListener("click", resetForm);
 
-  resetForm();
-  setTab(new URLSearchParams(location.search).get("form") === "full" ? "full" : "quick");
+    var tabs = Array.prototype.slice.call(document.querySelectorAll("[data-tab]"));
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { setTab(tab.getAttribute("data-tab")); });
+      tab.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+        var next = tabs[(i + 1) % tabs.length];
+        next.focus();
+        setTab(next.getAttribute("data-tab"));
+      });
+    });
+
+    resetForm();
+    setTab(new URLSearchParams(location.search).get("form") === "full" ? "full" : "quick");
+  }
 }
 
 initQuote();
