@@ -193,7 +193,7 @@ def head(title, desc, path, og_image="images/og.jpg", og_type="website", jsonld=
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="#102433">{rob}{canon}
+<meta name="theme-color" content="#ffffff">{rob}{canon}
 <meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="SASON TRAVEL">
@@ -345,19 +345,22 @@ def build_index():
     dest_html = "".join(dest_tile(i) for i in dest_ids)
     main = f'''<main id="main">
   <section class="hero">
-    <div class="hero-photo">{pic(budapest["image"], budapest["imageAlt"], 1600, 1000, "eager", True)}</div>
-    <div class="hero-shade"></div>
-    <div class="wrap hero-grid">
-      <div class="hero-copy">
-        <span class="eyebrow">SASON TRAVEL · סוכנות נסיעות לכל הארץ</span>
-        <h1>חופשה בחו״ל, <em>מסודרת</em> מההודעה הראשונה</h1>
-        <p class="lede">דילים פתוחים עם תאריך ומחיר, וחבילות טיסה ומלון בהתאמה אישית. כותבים לנו בוואטסאפ ומקבלים הצעה, בדרך כלל תוך שעות ספורות.</p>
-        <div class="hero-actions">
-          <a class="btn btn-hot btn-lg" href="deals.html">לדילים הפתוחים</a>
-          <a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
+    <div class="hero-banner">
+      <div class="hero-photo">{pic(budapest["image"], budapest["imageAlt"], 1600, 1000, "eager", True)}</div>
+      <div class="hero-panel">
+        <div class="hero-copy">
+          <span class="eyebrow">SASON TRAVEL · סוכנות נסיעות לכל הארץ</span>
+          <h1>חופשה בחו״ל, <em>מסודרת</em> מההודעה הראשונה</h1>
+          <p class="lede">דילים פתוחים עם תאריך ומחיר, וחבילות טיסה ומלון בהתאמה אישית. כותבים לנו בוואטסאפ ומקבלים הצעה, בדרך כלל תוך שעות ספורות.</p>
+          <div class="hero-actions">
+            <a class="btn btn-line btn-lg" href="deals.html">לדילים הפתוחים</a>
+            <a class="btn btn-wa btn-lg" href="{WA}" target="_blank" rel="noopener noreferrer">{ic("wa")}וואטסאפ</a>
+          </div>
+          <a class="hero-credit" href="{budapest["credit"]["href"]}" target="_blank" rel="noopener noreferrer">צילום: {H(budapest["credit"]["name"])} · {H(budapest["credit"]["license"])}</a>
         </div>
-        <a class="hero-credit" href="{budapest["credit"]["href"]}" target="_blank" rel="noopener noreferrer">צילום: {H(budapest["credit"]["name"])} · {H(budapest["credit"]["license"])}</a>
       </div>
+    </div>
+    <div class="wrap hero-form-wrap">
       <form class="hero-form" id="quick-form" novalidate>
         <h2 id="quick-request">בקשת הצעה מהירה</h2>
         <p class="form-intro">חמישה שדות, ואתם בוואטסאפ. בשליחה אתם מאשרים את <a href="privacy.html" target="_blank" rel="noopener noreferrer">מדיניות הפרטיות</a>.</p>
@@ -385,11 +388,28 @@ def build_index():
     </div>
   </section>
 
-  <section class="trust" aria-label="יצירת קשר ותשלום">
-    <div class="wrap trust-row">
-      <div class="trust-item"><h3>מענה בוואטסאפ</h3><p>כותבים ל־<a href="{WA}" target="_blank" rel="noopener noreferrer">{PHONE}</a> ומקבלים הצעה אישית.</p></div>
-      <div class="trust-item"><h3>תשלום</h3><p>העברה בנקאית, כרטיס אשראי, או מזומן בהתאם לחוק צמצום השימוש במזומן.</p></div>
-      <div class="trust-item"><h3>שירות בכל ישראל</h3><p>נהוראי ששון. סוכנות אחת, לכל הארץ.</p></div>
+  <p class="tagline-strip">דילים פתוחים, חבילות בהתאמה אישית, ושירות בכל ישראל</p>
+
+  <section class="section" aria-labelledby="h-topics">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 id="h-topics">מה אפשר לסדר איתנו</h2></div></div>
+      <div class="topics">
+        <article class="topic"><a href="deals.html"><span class="topic-icon">{ic("tag", 32)}</span><h3>דילים פתוחים</h3><p>חבילות עם תאריך ומחיר, לפי חודש ויעד.</p></a></article>
+        <article class="topic"><a href="destinations.html"><span class="topic-icon">{ic("pin", 32)}</span><h3>יעדים</h3><p>מידע על כל יעד, לפי אזור, ומתי כדאי לטוס.</p></a></article>
+        <article class="topic"><a href="contact.html"><span class="topic-icon">{ic("cal", 32)}</span><h3>חופשה בהתאמה אישית</h3><p>ספרו לנו מה בא לכם, ונרכיב טיסה ומלון.</p></a></article>
+        <article class="topic"><a href="about.html"><span class="topic-icon">{ic("phone", 32)}</span><h3>שירות בכל ישראל</h3><p>נהוראי ששון. כותבים בוואטסאפ או מתקשרים.</p></a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section-sand" aria-labelledby="h-how">
+    <div class="wrap">
+      <div class="sec-head"><div><h2 id="h-how">איך זה עובד</h2></div></div>
+      <ol class="steps">
+        <li class="step"><h3>כותבים יעד ותאריכים</h3><p>בטופס המהיר למעלה, בטופס המפורט, או ישר בוואטסאפ.</p></li>
+        <li class="step"><h3>מקבלים טיסה ומלון</h3><p>הצעה עם מחיר ופירוט של מה שכלול, בדרך כלל תוך שעות ספורות.</p></li>
+        <li class="step"><h3>משלמים וטסים</h3><p>התשלום רק אחרי שאישרתם את הפרטים: העברה בנקאית, כרטיס אשראי, או מזומן בהתאם לחוק צמצום השימוש במזומן.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -405,7 +425,7 @@ def build_index():
     </div>
   </section>
 
-  <section class="section section-sand" aria-labelledby="h-dest">
+  <section class="section" aria-labelledby="h-dest">
     <div class="wrap">
       <div class="sec-head">
         <div><h2 id="h-dest">יעדים</h2><p>טיסה ומלון לפי בקשה. בחרו יעד לפרטים.</p></div>
@@ -1066,8 +1086,9 @@ def reskin(name, current="", p=""):
     keep_email = "js/contact-email.js" in s
     # head: fonts, theme
     s = re.sub(r'<link rel="preconnect" href="https://fonts.googleapis.com">\s*<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\s*<link href="https://fonts.googleapis.com/css2[^"]*" rel="stylesheet">', FONTS, s)
-    s = s.replace('<meta name="theme-color" content="#1f6484">', '<meta name="theme-color" content="#102433">')
-    s = s.replace('<meta name="theme-color" content="#faf7f2">', '<meta name="theme-color" content="#102433">')
+    s = s.replace('<meta name="theme-color" content="#1f6484">', '<meta name="theme-color" content="#ffffff">')
+    s = s.replace('<meta name="theme-color" content="#faf7f2">', '<meta name="theme-color" content="#ffffff">')
+    s = s.replace('<meta name="theme-color" content="#102433">', '<meta name="theme-color" content="#ffffff">')
     if 'classList.add("js")' not in s[:s.index("</head>")]:
         s = s.replace("</head>", '<script>document.documentElement.classList.add("js");</script>\n</head>', 1)
     # body start to <main
