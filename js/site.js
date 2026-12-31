@@ -86,9 +86,16 @@ var WEBP_READY = {
 
 function photoHtml(src, alt, width, height, loading) {
   var load = loading ? ' loading="' + loading + '"' : "";
-  var img = '<img src="' + esc(siteUrl(src)) + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + load + ' decoding="async">';
+  var eager = loading === "eager";
+  var sizes = eager ? "(max-width: 720px) 100vw, 800px" : "(max-width: 720px) 100vw, 400px";
+  var stem = String(src || "").replace(/\.jpe?g$/i, "");
+  var full = siteUrl(src);
+  var imgSrc = siteUrl(stem + "-800.jpg");
+  var img = '<img src="' + esc(imgSrc) + '" srcset="' + esc(imgSrc) + ' 800w, ' + esc(full) + ' 1600w" sizes="' + sizes + '" alt="' + esc(alt) + '" width="' + width + '" height="' + height + '"' + load + ' decoding="async">';
   if (!WEBP_READY[src]) return img;
-  return '<picture><source srcset="' + esc(siteUrl(src).replace(/\.jpe?g$/i, ".webp")) + '" type="image/webp">' + img + "</picture>";
+  var webp800 = siteUrl(stem + "-800.webp");
+  var webp = siteUrl(stem + ".webp");
+  return '<picture><source type="image/webp" srcset="' + esc(webp800) + ' 800w, ' + esc(webp) + ' 1600w" sizes="' + sizes + '">' + img + "</picture>";
 }
 
 function creditHtml(credit) {

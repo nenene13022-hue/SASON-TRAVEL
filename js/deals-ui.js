@@ -116,19 +116,44 @@ function dealCard(deal, today, opts) {
   "</article>";
 }
 
+function dealIsExpired(start, today) {
+  return !!(start && today && start < today);
+}
+
+function markExpiredDealPage() {
+  var page = document.querySelector("[data-deal-page]");
+  if (!page) return false;
+  var start = page.getAttribute("data-start");
+  var today = todayInIsrael();
+  if (!dealIsExpired(start, today)) return false;
+  var robots = document.querySelector('meta[name="robots"]');
+  if (!robots) {
+    robots = document.createElement("meta");
+    robots.setAttribute("name", "robots");
+    document.head.appendChild(robots);
+  }
+  robots.setAttribute("content", "noindex, follow");
+  var canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) canonical.parentNode.removeChild(canonical);
+  var dest = (typeof siteUrl === "function" ? siteUrl("deals.html") : "deals.html");
+  location.replace(dest);
+  return true;
+}
+
 function syncDealJsonLd(active) {
   var existing = document.getElementById("deals-jsonld");
   var graph = [];
+  var today = todayInIsrael();
   active.forEach(function (deal) {
     var price = priceNumber(deal.price);
-    if (!isFinite(price) || !deal.start) return;
+    if (!isFinite(price) || !deal.start || !isDealActive(deal, today)) return;
     graph.push({
       "@type": "TouristTrip",
       "name": deal.title,
       "description": (deal.lines || []).concat([deal.when || ""]).filter(Boolean).join(" · "),
       "image": SITE_ORIGIN + deal.image,
       "provider": { "@type": "TravelAgency", "name": "SASON TRAVEL", "url": SITE_ORIGIN, "telephone": "+972-54-541-2040" },
-      "offers": { "@type": "Offer", "price": String(price), "priceCurrency": "ILS", "validThrough": deal.start, "url": SITE_ORIGIN + "deals.html#deal-" + deal.id }
+      "offers": { "@type": "Offer", "price": String(price), "priceCurrency": "ILS", "validThrough": deal.start, "url": SITE_ORIGIN + "deals/" + deal.id + ".html" }
     });
   });
   if (!graph.length) {
@@ -160,6 +185,7 @@ function renderHome() {
   if (!active.length) {
     grid.hidden = true;
     if (empty) empty.hidden = false;
+    syncDealJsonLd(active);
     return;
   }
   var today = todayInIsrael();
@@ -397,13 +423,11 @@ function renderDealLists() {
     if (empty && empty.hasAttribute("data-deal-empty")) empty.hidden = !!list.length;
     watchReveal(box);
   });
-  var page = document.querySelector("[data-deal-page]");
-  if (page && page.getAttribute("data-start") < today) {
-    var note = page.querySelector(".deal-over");
-    if (note) note.hidden = false;
-  }
+  if (markExpiredDealPage()) return;
 }
 
-renderHome();
-initDealsPage();
-renderDealLists();
+if (!markExpiredDealPage()) {
+  renderHome();
+  initDealsPage();
+  renderDealLists();
+}

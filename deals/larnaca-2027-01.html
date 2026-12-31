@@ -20,8 +20,34 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="../css/styles.css">
+<script>
+(function () {
+  var start = "2027-01-18";
+  var today;
+  try {
+    today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  } catch (err) {
+    var d = new Date();
+    today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  if (start && today && start < today) {
+    var robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {
+      robots = document.createElement("meta");
+      robots.setAttribute("name", "robots");
+      document.head.appendChild(robots);
+    }
+    robots.setAttribute("content", "noindex, follow");
+    var canonical = document.querySelector('link[rel="canonical"]');
+    if (canonical) canonical.parentNode.removeChild(canonical);
+    location.replace("../deals.html");
+  }
+})();
+</script>
 <script>document.documentElement.classList.add("js");</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-QJFV046MH1"></script>
 <script>
@@ -137,7 +163,7 @@ gtag("config", "G-QJFV046MH1", { allow_google_signals: false, allow_ad_personali
   </div>
   <section class="section-tight" data-deal-page data-start="2027-01-18">
     <div class="wrap deal-page">
-      <figure class="deal-page-photo"><picture><source srcset="../images/destinations/larnaca.webp" type="image/webp"><img src="../images/destinations/larnaca.jpg" alt="הטיילת והמבנים ההיסטוריים בלרנקה" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async"></picture><span class="photo-cap"><a href="https://commons.wikimedia.org/wiki/File:Larnaca_Promenade_4.jpg" target="_blank" rel="noopener noreferrer">צילום: Héctor Ochoa &quot;Robot8A&quot; · CC BY-SA 4.0</a></span></figure>
+      <figure class="deal-page-photo"><picture><source type="image/webp" srcset="../images/destinations/larnaca-800.webp 800w, ../images/destinations/larnaca.webp 1600w" sizes="(max-width: 960px) 100vw, 50vw"><img src="../images/destinations/larnaca-800.jpg" srcset="../images/destinations/larnaca-800.jpg 800w, ../images/destinations/larnaca.jpg 1600w" sizes="(max-width: 960px) 100vw, 50vw" alt="הטיילת והמבנים ההיסטוריים בלרנקה" width="1200" height="800" loading="eager" fetchpriority="high" decoding="async"></picture><span class="photo-cap"><a href="https://commons.wikimedia.org/wiki/File:Larnaca_Promenade_4.jpg" target="_blank" rel="noopener noreferrer">צילום: Héctor Ochoa &quot;Robot8A&quot; · CC BY-SA 4.0</a></span></figure>
       <div class="deal-page-body">
         <p class="note-box deal-over" hidden>תאריך היציאה של הדיל הזה עבר. כתבו לנו, ונבדוק תאריכים דומים.</p>
         <div class="deal-top"><div><h1>לרנקה</h1><p class="deal-country">קפריסין</p></div><span class="stars" title="מלון 4 כוכבים"><span aria-hidden="true">★★★★</span><span class="sr-only">מלון 4 כוכבים</span></span></div>
